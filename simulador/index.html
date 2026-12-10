@@ -273,7 +273,7 @@ footer .linkbtn{font-size:.78rem;font-weight:600;text-decoration:underline;text-
     <h1>Regime Certo</h1>
     <span>Simulador de planejamento tributário 2026 a 2033</span>
   </div>
-  <div class="topr"><div class="law">Atualizado: LC 123/2006, LC 214/2025 (Reforma) e LC 224/2025</div><div class="lic" id="licBadge" hidden></div><a class="btn wa js-wa no-print" id="btnWaTop" href="#" target="_blank" rel="noopener" hidden>Falar com um especialista</a></div>
+  <div class="topr"><div class="law">Atualizado: LC 123/2006, LC 214/2025 (Reforma), LC 224/2025 e CBS 2027 de 10,5%</div><div class="lic" id="licBadge" hidden></div><a class="btn wa js-wa no-print" id="btnWaTop" href="#" target="_blank" rel="noopener" hidden>Falar com um especialista</a></div>
 </header>
 
 <div class="app">
@@ -364,13 +364,13 @@ footer .linkbtn{font-size:.78rem;font-weight:600;text-decoration:underline;text-
       <legend>Reforma Tributária</legend>
       <div class="row2">
         <label class="f"><div class="lbl">CBS de referência</div>
-          <div class="suf" data-suf="%"><input type="text" inputmode="decimal" class="pct" id="cbs" value="8,8"></div>
+          <div class="suf" data-suf="%"><input type="text" inputmode="decimal" class="pct" id="cbs" value="10,5"></div>
         </label>
         <label class="f"><div class="lbl">IBS de referência</div>
-          <div class="suf" data-suf="%"><input type="text" inputmode="decimal" class="pct" id="ibs" value="17,7"></div>
+          <div class="suf" data-suf="%"><input type="text" inputmode="decimal" class="pct" id="ibs" value="18,7"></div>
         </label>
       </div>
-      <div class="hint">Alíquotas estimadas; os valores oficiais ainda serão fixados pelo Senado.</div>
+      <div class="hint">CBS fixada pelo Senado em 10,5% para 2027 (cobrada a 10,4% em 2027 e 2028, mais 0,1% de IBS). IBS: estimativa do Comitê Gestor; o valor oficial ainda será definido.</div>
       <label class="f"><div class="lbl">Quem são os clientes</div>
         <select id="b2b">
           <option value="b2c">Maioria consumidor final (pessoa física)</option>
@@ -438,7 +438,7 @@ const CONFIG={
   // Chave pública de verificação. Não altere: ela forma par com o gerador de licenças.
   chavePublica:{"kty":"EC","x":"NSjLHwgVzBBXfeCI1YkhMqnqx3NYwtlZI7OBmlQlOHg","y":"bL_et3XvwvofgLFG89dzSe4TzEWywBl_WtNpFvAiDQI","crv":"P-256"}
 };
-const TERMOS_VERSAO='2026-09';
+const TERMOS_VERSAO='2026-12';
 let LIC=null, LEAD=null;
 
 // ============================ ENGINE START ============================
@@ -842,7 +842,7 @@ function reportHTML({inp,regs,best,worst,eco,proj,secNames}){
       ${proj.map(p=>`<tr><td>${p.y}</td>${['simples','hibrido','presumido','real'].map(k=>`<td class="${p.win===k?'win':''}">${p[k]==null?'—':brl(p[k])}</td>`).join('')}<td>${RNAME[p.win]||'—'}</td></tr>`).join('')}
     </table></div>
     ${limitsHTML()}
-    <p class="disc">Valores estimados com base na LC 123/2006, Lei 9.430/1996, LC 214/2025, EC 132/2023 e LC 224/2025, a partir dos dados informados. Não consideram IPI, Imposto Seletivo, regimes especiais, benefícios estaduais ou municipais, nem variações de receita ao longo do ano. As alíquotas de IBS e CBS são estimativas. Resultado informativo: a decisão de regime deve ser validada por contador ou advogado tributarista habilitado.</p>
+    <p class="disc">Valores estimados com base na LC 123/2006, Lei 9.430/1996, LC 214/2025, EC 132/2023 e LC 224/2025, a partir dos dados informados. Não consideram IPI, Imposto Seletivo, regimes especiais, benefícios estaduais ou municipais, nem variações de receita ao longo do ano. A CBS de 2027 segue a alíquota de referência aprovada pelo Senado; a do IBS é estimativa. Resultado informativo: a decisão de regime deve ser validada por contador ou advogado tributarista habilitado.</p>
   ${licHTML()}
   </section>`;
 }
@@ -972,7 +972,7 @@ function buildWorkbook(ExcelJS,d){
     ws._r++; return r;
   }
   const row=(ws,cells,o={})=>{const r=ws._r; cells.forEach((v,i)=>{if(v===undefined)return; const opt=Object.assign({border:{bottom:thin}},o.all||{},(o.each&&o.each[i])||{}); cell(ws,r,i+1,v,opt);}); ws.getRow(r).height=o.h||20; ws._r++; return r;};
-  const DISC='Valores estimados a partir dos dados informados, com base na LC 123/2006, Lei 9.430/1996, EC 132/2023, LC 214/2025 e LC 224/2025. Não consideram IPI, Imposto Seletivo, regimes especiais, benefícios estaduais ou municipais, nem variações de receita ao longo do ano. As alíquotas de IBS e CBS são estimativas. Resultado informativo: a decisão de regime deve ser validada por contador ou advogado tributarista habilitado. As simplificações do modelo estão descritas nos Termos de uso.'+(LIC?` Licença de uso nº ${LIC.i}, emitida para ${LIC.n}.`:'');
+  const DISC='Valores estimados a partir dos dados informados, com base na LC 123/2006, Lei 9.430/1996, EC 132/2023, LC 214/2025 e LC 224/2025. Não consideram IPI, Imposto Seletivo, regimes especiais, benefícios estaduais ou municipais, nem variações de receita ao longo do ano. A CBS de 2027 segue a alíquota de referência aprovada pelo Senado; a do IBS é estimativa. Resultado informativo: a decisão de regime deve ser validada por contador ou advogado tributarista habilitado. As simplificações do modelo estão descritas nos Termos de uso.'+(LIC?` Licença de uso nº ${LIC.i}, emitida para ${LIC.n}.`:'');
   const sub=`${d.nome||'Empresa'}  |  Gerado em ${d.data}${d.autor?`  |  Preparado por ${d.autor}`:''}`;
 
   if(d.mode==='single'){
@@ -1054,7 +1054,7 @@ function buildWorkbook(ExcelJS,d){
     kv2('CBS de referência',d.cbs,PCT); kv2('IBS de referência',d.ibs,PCT);
     kv2('Compras que geram crédito (% do faturamento)',d.cred,PCT);
     kv2('Perfil dos clientes',d.clientes);
-    ws._r++; note(ws,'As alíquotas definitivas de IBS e CBS serão fixadas pelo Senado. A projeção mantém constantes o faturamento, a margem e a folha informados.',{italic:true});
+    ws._r++; note(ws,'A CBS de 2027 foi fixada pelo Senado em 10,5% (PRS 76/2026) e pode ser revista nos anos seguintes; a alíquota do IBS ainda é estimativa. A projeção mantém constantes o faturamento, a margem e a folha informados.',{italic:true});
     ws.views=[{state:'frozen',ySplit:0,showGridLines:false}];
 
     // ---------------- MEMÓRIA ----------------
@@ -1191,8 +1191,8 @@ const TIPS={
   icms:'ICMS que a empresa efetivamente paga, em % das vendas, depois de descontar os créditos das compras. Veja na apuração dos últimos meses ou peça ao contador.',
   iss:'Alíquota de ISS do município sobre os serviços, entre 2% e 5%. Confira na lei municipal ou nas notas fiscais emitidas.',
   enc:'Contribuições da empresa sobre salários fora do Simples: INSS patronal 20%, RAT de 1% a 3% e terceiros (Sistema S e salário-educação) de cerca de 5,8%. O padrão de 27,8% serve para a maioria das empresas.',
-  cbs:'Alíquota cheia estimada da CBS, tributo federal que substitui PIS e Cofins a partir de 2027. O valor oficial ainda será definido.',
-  ibs:'Alíquota cheia estimada do IBS, de estados e municípios, que substitui ICMS e ISS aos poucos entre 2029 e 2033. O valor oficial ainda será definido.',
+  cbs:'Alíquota de referência da CBS, tributo federal que substitui PIS e Cofins a partir de 2027. Fixada pelo Senado em 10,5% para 2027 (PRS 76/2026); em 2027 e 2028 é cobrada com 0,1 ponto a menos, compensado pelo IBS de teste. Pode ser revista nos anos seguintes.',
+  ibs:'Alíquota cheia estimada do IBS, de estados e municípios, que substitui ICMS e ISS aos poucos entre 2029 e 2033. O padrão de 18,7% é a estimativa do Comitê Gestor do IBS (Resolução CGIBS 14/2026); o valor oficial ainda será definido.',
   b2b:'Indica se os clientes podem aproveitar crédito de IBS/CBS. Vendendo para empresas, o Simples Híbrido pode ser mais competitivo; para consumidor final, costuma não compensar.',
   autor:'Nome do escritório ou profissional que aparece no relatório impresso e na planilha Excel.',
   contato:'Telefone, e-mail ou site exibido no relatório ao lado de quem o preparou.'
@@ -1261,7 +1261,7 @@ const LIMITES=[
   ['PIS e Cofins não cumulativos','Os créditos saem do percentual de compras informado, sem análise item a item do conceito de insumo.'],
   ['Simples Nacional','Usa a receita anual como RBT12 constante. Não segrega receitas de exportação, ST ou ISS retido dentro do DAS, nem apura mês a mês.'],
   ['Regimes específicos da Reforma','Construção civil e operações com imóveis, combustíveis, serviços financeiros, cooperativas e demais regimes específicos da LC 214/2025 não são modelados. As reduções setoriais são aplicadas por atividade, de forma simplificada.'],
-  ['IBS e CBS','Alíquotas de referência estimadas, sujeitas à fixação oficial. Não considera Imposto Seletivo, IPI, split payment nem prazos de ressarcimento de créditos.'],
+  ['IBS e CBS','CBS de referência de 10,5% fixada pelo Senado para 2027, mantida nos anos seguintes; IBS de referência estimado, sujeito à fixação oficial. Não considera Imposto Seletivo, IPI, split payment nem prazos de ressarcimento de créditos.'],
   ['Folha','Encargos por percentual único. Não considera desoneração da folha (CPRB) nem FAP específico da empresa.'],
   ['Grupo econômico','A regra anti-fracionamento do Simples gera apenas um alerta; o quadro societário não é analisado.'],
   ['LC 224/2025','O acréscimo na presunção do Lucro Presumido segue o texto vigente, que está em discussão judicial.'],
@@ -1319,7 +1319,7 @@ function termosHTML(){
   <h3>${pub?4:5}. Dados e privacidade</h3>
   <p>Os cálculos são feitos no próprio navegador. Os números da empresa não são enviados a nenhum servidor.${pub?` Para liberar o relatório completo, você informa nome, WhatsApp e e-mail. Esses dados, junto com um resumo do resultado (empresa, setor, faturamento e regime indicado), são enviados ao responsável pela ferramenta (${esc(titular())}) com o seu consentimento, apenas para retornar o contato sobre este diagnóstico (LGPD, art. 7º, I). Você pode pedir acesso, correção ou exclusão ${CONFIG.email?`pelo e-mail ${esc(CONFIG.email)}`:(CONFIG.whatsapp?`pelo WhatsApp ${esc(fmtFone(CONFIG.whatsapp.replace(/^55/,'')))}`:'pelos canais de contato informados no site')}.`:' A chave de licença fica guardada neste navegador para evitar novas ativações.'}</p>
   <h3>${pub?5:6}. Atualização</h3>
-  <p>A base legal considera a legislação vigente em setembro de 2026 (LC 123/2006, Lei 9.430/1996, EC 132/2023, LC 214/2025 e LC 224/2025). Mudanças posteriores podem alterar os resultados até a atualização da ferramenta.</p>
+  <p>A base legal considera a legislação vigente em dezembro de 2026 (LC 123/2006, Lei 9.430/1996, EC 132/2023, LC 214/2025, LC 224/2025 e a alíquota de referência da CBS para 2027 aprovada pelo Senado no PRS 76/2026). Mudanças posteriores podem alterar os resultados até a atualização da ferramenta.</p>
   <h3>${pub?6:7}. Foro</h3>
   <p>Fica eleito o foro da comarca de ${esc(CONFIG.foro)}, ressalvado ao consumidor o direito de demandar no seu domicílio.</p>
   ${[CONFIG.escritorio,CONFIG.email].some(Boolean)?`<p class="hint">Contato: ${esc([CONFIG.escritorio,CONFIG.email].filter(Boolean).join(', '))}.</p>`:''}`;
