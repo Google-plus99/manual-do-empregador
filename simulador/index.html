@@ -454,22 +454,29 @@ const TAB={
 const SET={
  comercio:{nome:'Comércio',anexo:'I',ir:.08,cs:.12,local:'icms',red:0,mono:true},
  alimentos:{nome:'Alimentos da cesta básica',anexo:'I',ir:.08,cs:.12,local:'icms',red:1,mono:true},
+ farmacia:{nome:'Farmácia e drogaria',anexo:'I',ir:.08,cs:.12,local:'icms',red:.6,mono:true},
  agro:{nome:'Insumos e produtos agropecuários',anexo:'I',ir:.08,cs:.12,local:'icms',red:.6,mono:true},
  industria:{nome:'Indústria',anexo:'II',ir:.08,cs:.12,local:'icms',red:0,mono:true},
  restaurantes:{nome:'Bares e restaurantes',anexo:'I',ir:.08,cs:.12,local:'icms',red:.4},
  servicos:{nome:'Serviços em geral',anexo:'III',ir:.32,cs:.32,local:'iss',red:0},
  contabilidade:{nome:'Contabilidade',anexo:'III',ir:.32,cs:.32,local:'iss',red:.3},
  tecnologia:{nome:'Tecnologia',anexo:'V',fr:true,ir:.32,cs:.32,local:'iss',red:0},
- saude:{nome:'Saúde (consultas e clínicas)',anexo:'V',fr:true,ir:.32,cs:.32,local:'iss',red:.6},
+ saude:{nome:'Saúde: medicina, odontologia, psicologia',anexo:'V',fr:true,ir:.32,cs:.32,local:'iss',red:.6},
+ fisioterapia:{nome:'Fisioterapia',anexo:'III',ir:.32,cs:.32,local:'iss',red:.6},
  hospitalar:{nome:'Serviços hospitalares',anexo:'V',fr:true,ir:.08,cs:.12,local:'iss',red:.6},
  profissoes:{nome:'Profissão regulamentada',anexo:'V',fr:true,ir:.32,cs:.32,local:'iss',red:.3},
  advocacia:{nome:'Advocacia',anexo:'IV',ir:.32,cs:.32,local:'iss',red:.3},
+ representacao:{nome:'Representação comercial',anexo:'V',fr:true,ir:.32,cs:.32,local:'iss',red:0},
  educacao:{nome:'Educação',anexo:'III',ir:.32,cs:.32,local:'iss',red:.6},
+ esportes:{nome:'Escolas de esporte',anexo:'III',ir:.32,cs:.32,local:'iss',red:.6},
+ eventos:{nome:'Eventos, cultura e audiovisual',anexo:'III',ir:.32,cs:.32,local:'iss',red:.6},
  hotelaria:{nome:'Hotelaria e turismo',anexo:'III',ir:.32,cs:.32,local:'iss',red:.4},
- construcao:{nome:'Construção',anexo:'IV',ir:.08,cs:.12,local:'iss',red:0},
+ construcao:{nome:'Construção',anexo:'IV',ir:.08,cs:.12,local:'iss',red:.5},
+ imobiliaria:{nome:'Imobiliária (corretagem e administração)',anexo:'III',ir:.32,cs:.32,local:'iss',red:.5},
  limpeza:{nome:'Limpeza e vigilância',anexo:'IV',ir:.32,cs:.32,local:'iss',red:0},
  transpCarga:{nome:'Transporte de cargas',anexo:'III',transp:true,ir:.08,cs:.12,local:'icms',red:0},
- transpPass:{nome:'Transporte de passageiros',anexo:'III',transp:true,ir:.16,cs:.12,local:'icms',red:0},
+ transpPass:{nome:'Transporte intermunicipal de passageiros',anexo:'III',transp:true,ir:.16,cs:.12,local:'icms',red:.4},
+ transpUrb:{nome:'Transporte urbano de passageiros',anexo:'III',ir:.16,cs:.12,local:'iss',red:1},
  locacao:{nome:'Locação de bens próprios',anexo:'III',ir:.32,cs:.32,local:'none',red:.7,semISS:true}
 };
 const RAT=.02;
@@ -611,7 +618,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RNAME={simples:'Simples Nacional',hibrido:'Simples Híbrido',presumido:'Lucro Presumido',real:'Lucro Real'};
 const RCOL={simples:'var(--s1)',hibrido:'var(--s2)',presumido:'var(--s3)',real:'var(--s4)'};
-const REDOPTS=[[0,'Alíquota padrão'],[.3,'Redução de 30%'],[.4,'Redução de 40%'],[.6,'Redução de 60%'],[.7,'Redução de 70%'],[1,'Alíquota zero']];
+const REDOPTS=[[0,'Alíquota padrão'],[.3,'Redução de 30%'],[.4,'Redução de 40%'],[.5,'Redução de 50%'],[.6,'Redução de 60%'],[.7,'Redução de 70%'],[1,'Alíquota zero ou isenção']];
 
 // ---------- state ----------
 const state={mode:'single',mix:{},reds:{},units:[{nome:'',F:0,setor:'comercio',sal:0,prolab:0}]};
@@ -1260,7 +1267,7 @@ const LIMITES=[
   ['Lucro Real','O lucro tributável é a margem informada. Não considera compensação de prejuízo fiscal (trava de 30%), juros sobre capital próprio, adições e exclusões do Lalur, incentivos (Sudene, Lei do Bem, PAT) nem a opção por estimativa mensal.'],
   ['PIS e Cofins não cumulativos','Os créditos saem do percentual de compras informado, sem análise item a item do conceito de insumo.'],
   ['Simples Nacional','Usa a receita anual como RBT12 constante. Não segrega receitas de exportação, ST ou ISS retido dentro do DAS, nem apura mês a mês.'],
-  ['Regimes específicos da Reforma','Construção civil e operações com imóveis, combustíveis, serviços financeiros, cooperativas e demais regimes específicos da LC 214/2025 não são modelados. As reduções setoriais são aplicadas por atividade, de forma simplificada.'],
+  ['Regimes específicos da Reforma','Construção civil e intermediação de imóveis recebem a redução de 50% do regime de bens imóveis, sem os redutores de ajuste e social. Venda e incorporação de imóveis, combustíveis, serviços financeiros, seguros, cooperativas e demais regimes específicos da LC 214/2025 não são modelados. As reduções setoriais são aplicadas por atividade, de forma simplificada: em escolas de esporte, só a educação desportiva tem redução de 60% (academias de ginástica seguem a alíquota padrão, como Serviços em geral); em farmácias, a redução de 60% vale para os medicamentos da lista oficial, e alguns têm alíquota zero; o transporte intermunicipal inclui o interestadual (redução de 40%) e o transporte urbano é o coletivo sob concessão ou permissão (isento).'],
   ['IBS e CBS','CBS de referência de 10,5% fixada pelo Senado para 2027, mantida nos anos seguintes; IBS de referência estimado, sujeito à fixação oficial. Não considera Imposto Seletivo, IPI, split payment nem prazos de ressarcimento de créditos.'],
   ['Folha','Encargos por percentual único. Não considera desoneração da folha (CPRB) nem FAP específico da empresa.'],
   ['Grupo econômico','A regra anti-fracionamento do Simples gera apenas um alerta; o quadro societário não é analisado.'],
