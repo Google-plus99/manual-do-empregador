@@ -455,6 +455,7 @@ const SET={
  comercio:{nome:'Comércio',anexo:'I',ir:.08,cs:.12,local:'icms',red:0,mono:true},
  alimentos:{nome:'Alimentos da cesta básica',anexo:'I',ir:.08,cs:.12,local:'icms',red:1,mono:true},
  farmacia:{nome:'Farmácia e drogaria',anexo:'I',ir:.08,cs:.12,local:'icms',red:.6,mono:true},
+ autopecas:{nome:'Autopeças',anexo:'I',ir:.08,cs:.12,local:'icms',red:0,mono:true},
  agro:{nome:'Insumos e produtos agropecuários',anexo:'I',ir:.08,cs:.12,local:'icms',red:.6,mono:true},
  industria:{nome:'Indústria',anexo:'II',ir:.08,cs:.12,local:'icms',red:0,mono:true},
  restaurantes:{nome:'Bares e restaurantes',anexo:'I',ir:.08,cs:.12,local:'icms',red:.4},
@@ -477,6 +478,7 @@ const SET={
  transpCarga:{nome:'Transporte de cargas',anexo:'III',transp:true,ir:.08,cs:.12,local:'icms',red:0},
  transpPass:{nome:'Transporte intermunicipal de passageiros',anexo:'III',transp:true,ir:.16,cs:.12,local:'icms',red:.4},
  transpUrb:{nome:'Transporte urbano de passageiros',anexo:'III',ir:.16,cs:.12,local:'iss',red:1},
+ fretamento:{nome:'Fretamento de passageiros',anexo:'III',transp:true,ir:.16,cs:.12,local:'icms',red:0},
  locacao:{nome:'Locação de bens próprios',anexo:'III',ir:.32,cs:.32,local:'none',red:.7,semISS:true}
 };
 const RAT=.02;
@@ -770,6 +772,8 @@ function renderSingle(){
 
   // alerts
   const al=[];
+  if(recs(inp).some(r=>r.k==='fretamento')) al.push(['warn','Fretamento e o Simples Nacional','O transporte intermunicipal e interestadual de passageiros só pode ficar no Simples quando for fretamento contínuo em área metropolitana para estudantes ou trabalhadores (LC 123/2006, art. 17, VI). Fretamento turístico ou eventual entre municípios: compare apenas Lucro Presumido e Lucro Real. Na Reforma, o fretamento segue a alíquota padrão, porque as reduções do transporte valem só para o transporte público coletivo.']);
+  if(recs(inp).some(r=>r.k==='autopecas')) al.push(['','Autopeças e o fim do monofásico','Até 2026 a revenda de autopeças monofásicas não paga PIS/Cofins (informe o percentual dessas peças no campo de produtos monofásicos). A partir de 2027 a CBS substitui o PIS/Cofins pela alíquota padrão, com crédito das compras; a substituição tributária do ICMS não é modelada.']);
   if(S.ok&&recs(inp).some(r=>r.s.fr)){
     al.push(['', 'Fator R', `Folha de 12 meses equivale a ${pctf(S.fr,1)} do faturamento. ${S.fr>=.28?'Atividades sujeitas ao Fator R ficam no Anexo III (mais barato).':'Abaixo de 28%: atividades sujeitas ao Fator R vão para o Anexo V. Aumentar o pró-labore pode levar ao Anexo III.'}`]);
   }
@@ -1267,7 +1271,7 @@ const LIMITES=[
   ['Lucro Real','O lucro tributável é a margem informada. Não considera compensação de prejuízo fiscal (trava de 30%), juros sobre capital próprio, adições e exclusões do Lalur, incentivos (Sudene, Lei do Bem, PAT) nem a opção por estimativa mensal.'],
   ['PIS e Cofins não cumulativos','Os créditos saem do percentual de compras informado, sem análise item a item do conceito de insumo.'],
   ['Simples Nacional','Usa a receita anual como RBT12 constante. Não segrega receitas de exportação, ST ou ISS retido dentro do DAS, nem apura mês a mês.'],
-  ['Regimes específicos da Reforma','Construção civil e intermediação de imóveis recebem a redução de 50% do regime de bens imóveis, sem os redutores de ajuste e social. Venda e incorporação de imóveis, combustíveis, serviços financeiros, seguros, cooperativas e demais regimes específicos da LC 214/2025 não são modelados. As reduções setoriais são aplicadas por atividade, de forma simplificada: em escolas de esporte, só a educação desportiva tem redução de 60% (academias de ginástica seguem a alíquota padrão, como Serviços em geral); em farmácias, a redução de 60% vale para os medicamentos da lista oficial, e alguns têm alíquota zero; o transporte intermunicipal inclui o interestadual (redução de 40%) e o transporte urbano é o coletivo sob concessão ou permissão (isento).'],
+  ['Regimes específicos da Reforma','Construção civil e intermediação de imóveis recebem a redução de 50% do regime de bens imóveis, sem os redutores de ajuste e social. Venda e incorporação de imóveis, combustíveis, serviços financeiros, seguros, cooperativas e demais regimes específicos da LC 214/2025 não são modelados. As reduções setoriais são aplicadas por atividade, de forma simplificada: em escolas de esporte, só a educação desportiva tem redução de 60% (academias de ginástica seguem a alíquota padrão, como Serviços em geral); em farmácias, a redução de 60% vale para os medicamentos da lista oficial, e alguns têm alíquota zero; o transporte intermunicipal inclui o interestadual (redução de 40%), o transporte urbano é o coletivo sob concessão ou permissão (isento) e o fretamento segue a alíquota padrão; em autopeças, o monofásico de PIS/Cofins vale até 2026 e a substituição tributária do ICMS não é modelada.'],
   ['IBS e CBS','CBS de referência de 10,5% fixada pelo Senado para 2027, mantida nos anos seguintes; IBS de referência estimado, sujeito à fixação oficial. Não considera Imposto Seletivo, IPI, split payment nem prazos de ressarcimento de créditos.'],
   ['Folha','Encargos por percentual único. Não considera desoneração da folha (CPRB) nem FAP específico da empresa.'],
   ['Grupo econômico','A regra anti-fracionamento do Simples gera apenas um alerta; o quadro societário não é analisado.'],
