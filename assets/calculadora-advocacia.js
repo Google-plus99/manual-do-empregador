@@ -582,9 +582,9 @@ const DICAS = {
     [`socioPL${i}`, 'Retirada mensal deste sócio pelo trabalho. Paga INSS (11% do sócio e 20% da sociedade) e Imposto de Renda pela tabela. Deve ser de pelo menos um salário mínimo.'],
   ])),
   custoSociedade: 'Custos do escritório inteiro que só existem com a sociedade: contador, anuidade da sociedade na OAB, taxas e certificado digital. Entram nos dois cenários de sociedade.',
-  issModo: 'No Lucro Presumido, a sociedade paga ISS fixo por profissional se o município a reconhecer como sociedade uniprofissional (Decreto-Lei 406/1968, art. 9º). Se não reconhecer, paga um percentual sobre os honorários. No Simples, o ISS já está dentro do DAS.',
+  issModo: 'Duas formas de pagar ISS no Lucro Presumido. Percentual: a regra geral, a alíquota do município (2% a 5%) sobre o faturamento do mês. Valor fixo: o regime da sociedade uniprofissional (Decreto-Lei 406/1968, art. 9º, §§ 1º e 3º), em que o município cobra um valor fixo por advogado que presta serviço em nome da sociedade, qualquer que seja o faturamento; depende de enquadramento pela prefeitura. No Simples, o ISS já está no DAS.',
   issPercentual: 'Alíquota do ISS do seu município para serviços de advocacia, entre 2% e 5%.',
-  issFixo: 'Valor mensal do ISS fixo cobrado da sociedade por profissional. Na sociedade com vários sócios, a calculadora multiplica pelo número de sócios. Se o município cobra por ano, divida por 12.',
+  issFixo: 'Valor mensal do ISS fixo cobrado da sociedade por profissional. Na sociedade com vários sócios, a calculadora multiplica pelo número de sócios. Se o escritório também tem advogados empregados ou associados, que entram na conta do município, some a parte deles neste valor. Se o município cobra por ano, divida por 12.',
 };
 const escAttr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const iconeInfo = (texto, nome) => `<span class="info" tabindex="0" role="button" aria-label="Informação sobre ${escAttr(nome)}" data-dica="${escAttr(texto)}">i</span>`;
@@ -636,6 +636,7 @@ function iniciar() {
   });
   const issModo = form.elements.issModo;
   const trocaIss = () => {
+    document.querySelectorAll('.iss-opcao').forEach(p => p.classList.toggle('ativa', p.dataset.iss === issModo.value));
     document.getElementById('campo-iss-perc').hidden = issModo.value !== 'percentual';
     document.getElementById('campo-iss-fixo').hidden = issModo.value !== 'fixo';
   };

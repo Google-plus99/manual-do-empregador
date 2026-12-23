@@ -702,3 +702,8 @@ section.ferramenta{padding:48px 0 64px}
 @media print{.calc-tipo,.socios,#campo-prolabore{display:none!important}}
 .quadro-calc.quadro-largo{grid-column:1/-1}
 .calc-sucumbencia{display:grid;gap:14px;padding:14px;border:1px dashed rgba(201,162,77,.45)}
+.iss-opcoes{display:grid;gap:8px;margin-top:-4px}
+.iss-opcao{margin:0;font-size:.84rem;line-height:1.5;padding:9px 11px;border-left:3px solid rgba(255,255,255,.18);color:var(--suave)}
+.iss-opcao.ativa{border-left-color:var(--dourado);background:rgba(201,162,77,.10);color:inherit}
+.iss-opcoes small{font-size:.8rem;color:var(--suave)}
+@media print{.iss-opcoes{display:none!important}}
