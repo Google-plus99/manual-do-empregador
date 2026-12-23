@@ -709,3 +709,8 @@ section.ferramenta{padding:48px 0 64px}
 @media print{.iss-opcoes{display:none!important}}
 .iss-guia{margin:0;font-size:.86rem;line-height:1.5;padding:10px 12px;background:rgba(201,162,77,.12);border-left:3px solid var(--dourado)}
 .iss-guia b{color:var(--dourado)}
+.calc-card.atual{outline:2px dashed rgba(201,162,77,.7);outline-offset:-2px}
+.selo.selo-atual{background:#e8e0d0;color:#1a1208}
+.calc-card.melhor.atual .selo-atual{top:auto;bottom:-11px}
+.bloco-iss-lp{display:grid;gap:14px}
+.bloco-iss-lp[hidden]{display:none}

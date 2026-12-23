@@ -95,7 +95,8 @@ function relatorio() {
     const soc = pluri
       ? `sociedade com ${n} sócios (` + Array.from({ length: n }, (_, i) => `${v("socioNome" + (i + 1)) || "Sócio " + (i + 1)}: ${v("socioPart" + (i + 1))}% dos lucros, pró-labore R$ ${v("socioPL" + (i + 1))}`).join("; ") + ")"
       : `sociedade unipessoal, pró-labore R$ ${v("prolabore")}`;
-    $("rel-dados").textContent = `Dados informados: regras de 2027; honorários contratuais R$ ${v("honorarios")} por mês; sucumbência R$ ${v("sucumbencia")} por mês (CBS, IBS e ISS ${v("sucIva") === "nao" ? "não considerados" : "considerados"}); despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo ${v("issAutonomo")}%; ${soc}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}${v("issModo") === "fixo" ? " por profissional" : ""}.`;
+    const reg = { simples: "regime atual Simples Nacional", presumido: "regime atual Lucro Presumido" }[v("regime")] || "sem sociedade, comparação dos regimes";
+    $("rel-dados").textContent = `Dados informados: regras de 2027; ${reg}; honorários contratuais R$ ${v("honorarios")} por mês; sucumbência R$ ${v("sucumbencia")} por mês (CBS, IBS e ISS ${v("sucIva") === "nao" ? "não considerados" : "considerados"}); despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo ${v("issAutonomo")}%; ${soc}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}${v("issModo") === "fixo" ? " por profissional" : ""}.`;
   }
 }
 

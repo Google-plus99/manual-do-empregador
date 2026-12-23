@@ -310,7 +310,7 @@ function ler(form) {
     despesasCredito: num(f.get('despesasCredito')), issAutonomo: num(f.get('issAutonomo')),
     prolabore: num(f.get('prolabore')), custoSociedade: num(f.get('custoSociedade')),
     issModo: f.get('issModo'), issPercentual: num(f.get('issPercentual')), issFixo: num(f.get('issFixo')),
-    tipoSociedade: pluri ? 'pluripessoal' : 'unipessoal', socios,
+    tipoSociedade: pluri ? 'pluripessoal' : 'unipessoal', socios, regime: f.get('regime') || 'comparar',
   };
 }
 
@@ -321,10 +321,11 @@ function render(form) {
   const validos = regs.filter(x => x.ok);
   const melhor = validos.reduce((a, b) => (b.liquido > a.liquido ? b : a), validos[0]);
   const H = e.honorarios + e.sucumbencia;   // tudo o que o escritório recebe
+  const atual = e.regime === 'simples' ? r.simples : e.regime === 'presumido' ? r.presumido : null;
 
   document.getElementById('calc-cards').innerHTML = regs.map(x => x.ok
-    ? `<article class="calc-card${x === melhor && H > 0 ? ' melhor' : ''}">
-        ${x === melhor && H > 0 ? '<span class="selo">Sobra mais</span>' : ''}
+    ? `<article class="calc-card${x === melhor && H > 0 ? ' melhor' : ''}${x === atual ? ' atual' : ''}">
+        ${x === melhor && H > 0 ? '<span class="selo">Sobra mais</span>' : ''}${x === atual ? '<span class="selo selo-atual">Regime atual</span>' : ''}
         <h3>${x.nome}</h3>
         <p class="calc-rot">Fica no seu bolso por mês</p>
         <p class="calc-valor">${brl(x.liquido)}</p>
@@ -335,9 +336,19 @@ function render(form) {
     : `<article class="calc-card indisponivel"><h3>${x.nome}</h3><p>${x.motivo}</p></article>`).join('');
 
   const ord = [...validos].sort((a, b) => b.liquido - a.liquido);
-  document.getElementById('calc-veredito').innerHTML = H > 0 && ord.length > 1
-    ? `Com esses números, a opção <b>${melhor.nome}</b> deixa ${brl(ord[0].liquido - ord[1].liquido)} a mais por mês que a segunda colocada (${ord[1].nome}), ou ${brl((ord[0].liquido - ord[1].liquido) * 12)} por ano.`
-    : 'Informe os honorários para comparar.';
+  let veredito = 'Informe os honorários para comparar.';
+  if (H > 0 && ord.length > 1) {
+    if (atual && atual.ok && atual !== melhor) {
+      veredito = `Hoje a sociedade está no <b>${atual.curto}</b> e fica com ${brl(atual.liquido)} por mês. A melhor opção com esses números é <b>${melhor.nome}</b>, que deixaria ${brl(melhor.liquido - atual.liquido)} a mais por mês, ou ${brl((melhor.liquido - atual.liquido) * 12)} por ano. Lembre que a troca de regime só pode ser feita em janeiro.`;
+    } else if (atual && atual.ok) {
+      veredito = `O regime atual, <b>${atual.curto}</b>, é a melhor opção com esses números: deixa ${brl(ord[0].liquido - ord[1].liquido)} a mais por mês que a segunda colocada (${ord[1].nome}), ou ${brl((ord[0].liquido - ord[1].liquido) * 12)} por ano.`;
+    } else if (atual && !atual.ok) {
+      veredito = `${atual.motivo} A melhor opção possível é <b>${melhor.nome}</b>.`;
+    } else {
+      veredito = `Com esses números, a opção <b>${melhor.nome}</b> deixa ${brl(ord[0].liquido - ord[1].liquido)} a mais por mês que a segunda colocada (${ord[1].nome}), ou ${brl((ord[0].liquido - ord[1].liquido) * 12)} por ano.`;
+    }
+  }
+  document.getElementById('calc-veredito').innerHTML = veredito;
 
   // Detalhe mês a mês: todas as linhas de base e de tributos dos três cenários
   const ORDEM = ['Honorários contratuais', 'Honorários de sucumbência', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
@@ -473,6 +484,7 @@ export function montarPlanilha(ExcelJS, d, titular) {
     ws.addRow(['Tipo de sociedade', `Com vários sócios (${d.r.socios.length})`]);
     d.r.socios.forEach(x => { const row = ws.addRow([`${x.nome}: participação nos lucros e pró-labore`, `${(x.part * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% | ${brl(x.pl)}`]); });
   } else ws.addRow(['Tipo de sociedade', 'Unipessoal (um único advogado)']);
+  ws.addRow(['Regime atual da sociedade', e.regime === 'simples' ? 'Simples Nacional' : e.regime === 'presumido' ? 'Lucro Presumido' : 'Ainda sem sociedade (comparação dos dois)']);
   ws.addRow(['CBS, IBS e ISS sobre a sucumbência', e.sucIva === 'nao' ? 'Não considerados (tese da não incidência)' : 'Considerados (posição conservadora)']);
   ws.addRow(['ISS no Lucro Presumido', e.issModo === 'fixo' ? `Valor fixo de ${brl(e.issFixo)} por mês, por profissional` : `${e.issPercentual.toLocaleString('pt-BR')}% sobre os honorários`]);
   ws.addRow([]);
@@ -576,6 +588,7 @@ const DICAS = {
   issAutonomo: 'Percentual do ISS que o município cobra sobre os honorários do advogado autônomo. Cada município tem a sua alíquota, entre 2% e 5%: consulte o site da prefeitura ou o contador. Se a sua cidade cobra um valor fixo por ano, divida esse valor por 12 e pelos honorários do mês e multiplique por 100 para chegar ao percentual.',
   prolabore: 'Retirada mensal do titular como remuneração pelo trabalho. Paga INSS (11% do titular e 20% da sociedade) e Imposto de Renda pela tabela. Deve ser de pelo menos um salário mínimo. O restante do lucro é distribuído como lucros.',
   tipoSociedade: 'Unipessoal: um único advogado titular, sem sócios. Com vários sócios (pluripessoal): dois a cinco advogados sócios dividindo os lucros conforme o contrato social. Os honorários e as despesas informados acima são sempre do escritório inteiro.',
+  regime: 'Regime em que a sociedade recolhe os tributos: Simples Nacional (guia única, o DAS) ou Lucro Presumido (IRPJ, CSLL, CBS, IBS e ISS separados). Se a sociedade já existe, escolha o atual: a calculadora marca o regime atual e mostra quanto sobraria em cada alternativa. A troca só pode ser feita em janeiro de cada ano. Se ainda não tem sociedade, compare os dois. No Simples, o ISS já está dentro do DAS, por isso os campos de ISS do Lucro Presumido somem.',
   nSocios: 'Quantos advogados são sócios do escritório. Esta calculadora aceita no máximo 5 sócios. Advogados associados ou empregados não entram aqui.',
   ...Object.fromEntries([1, 2, 3, 4, 5].flatMap(i => [
     [`socioPart${i}`, 'Percentual dos lucros que cabe a este sócio pelo contrato social. A soma de todos os sócios deve dar 100%. Se não der, a calculadora ajusta na mesma proporção. Também define a parte dos honorários usada na comparação com o autônomo.'],
@@ -636,6 +649,7 @@ function iniciar() {
   });
   const issModo = form.elements.issModo;
   const trocaIss = () => {
+    document.getElementById('bloco-iss-lp').hidden = form.elements.regime.value === 'simples';
     document.querySelectorAll('.iss-opcao').forEach(p => p.classList.toggle('ativa', p.dataset.iss === issModo.value));
     document.getElementById('campo-iss-perc').hidden = issModo.value !== 'percentual';
     document.getElementById('campo-iss-fixo').hidden = issModo.value !== 'fixo';

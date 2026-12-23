@@ -131,6 +131,14 @@
             <label><input type="radio" name="tipoSociedade" value="unipessoal" checked> Unipessoal (um único advogado)</label>
             <label><input type="radio" name="tipoSociedade" value="pluripessoal"> Com vários sócios (pluripessoal)</label>
           </fieldset>
+          <label>Regime tributário da sociedade
+            <select name="regime">
+              <option value="comparar" selected>Ainda não tenho sociedade: comparar os dois</option>
+              <option value="simples">Simples Nacional</option>
+              <option value="presumido">Lucro Presumido</option>
+            </select>
+            <small>Se a sociedade já existe, escolha o regime atual: o resultado mostra se vale a pena mudar.</small>
+          </label>
           <p class="calc-aviso-grupo" id="aviso-uni"><b>Sociedade unipessoal:</b> um único advogado titular. Informe o pró-labore do titular; o restante do lucro é distribuído a ele.</p>
           <p class="calc-aviso-grupo" id="aviso-pluri" hidden><b>Sociedade com vários sócios:</b> a calculadora aceita <b>até 5 sócios</b>. Os honorários e as despesas acima são do escritório inteiro. Informe a participação de cada sócio nos lucros (a soma deve dar 100%) e o pró-labore de cada um.</p>
           <label id="campo-prolabore">Pró-labore mensal do titular (R$)
@@ -180,6 +188,7 @@
             <input name="custoSociedade" inputmode="decimal" value="500,00">
             <small>Contador, taxas e anuidade da sociedade na OAB.</small>
           </label>
+          <div class="bloco-iss-lp" id="bloco-iss-lp">
           <label>ISS no Lucro Presumido: como a sociedade paga?
             <select name="issModo">
               <option value="percentual">Percentual sobre o faturamento (regra geral)</option>
@@ -197,6 +206,7 @@
           <label id="campo-iss-fixo" hidden>ISS fixo por mês, por profissional (R$)
             <input name="issFixo" inputmode="decimal" value="0,00">
           </label>
+          </div>
         </div>
       </form>
 
