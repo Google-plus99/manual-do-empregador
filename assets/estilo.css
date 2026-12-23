@@ -642,3 +642,44 @@ section.ferramenta{padding:48px 0 64px}
 .quadro-num{position:absolute;top:16px;right:18px;font-family:Anton,sans-serif;font-size:1.6rem;color:var(--dourado);opacity:.7}
 @media (max-width:760px){.quadros-calc{grid-template-columns:1fr}}
 @media print{.quadros-calc{display:none!important}}
+.quadro-calc .quadro-valor{background:rgba(201,162,77,.10);border-left:3px solid var(--dourado);padding:10px 12px}
+/* exportar, memória de cálculo e projeção da Reforma */
+.calc-exportar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:28px 0 6px;padding:16px 18px;border:1px solid rgba(201,162,77,.35);background:#1b0f10}
+.calc-exportar span{font-weight:600;margin-right:auto}
+.calc-nota{color:var(--suave);font-size:.9rem;margin:-4px 0 14px;max-width:900px}
+.calc-tabela tr.grupo td{background:rgba(201,162,77,.12)!important;color:var(--dourado);font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}
+.calc-memoria details.memo{border:1px solid rgba(255,255,255,.12);margin-bottom:10px;background:#1b0f10}
+.calc-memoria summary{cursor:pointer;padding:12px 16px;font-weight:700}
+.calc-memoria summary::marker{color:var(--dourado)}
+.memo-tabela{width:100%;font-size:.86rem}
+.memo-tabela td:last-child,.memo-tabela th:last-child{text-align:right;white-space:nowrap}
+.memo-tabela td:nth-child(2){color:var(--suave)}
+.memo-tabela tr.trib td:first-child{color:var(--dourado)}
+.memo-tabela tr.total td{font-weight:700;border-top:2px solid var(--dourado)}
+.calc-memoria details>p{padding:0 16px 14px}
+.calc-projecao td{vertical-align:top}
+.calc-projecao td.fase{min-width:240px;font-size:.84rem}
+.calc-projecao td.fase small,.calc-projecao th small{color:var(--suave);font-weight:400;letter-spacing:0;text-transform:none}
+.calc-projecao td.vence{background:rgba(201,162,77,.16)!important;box-shadow:inset 3px 0 0 var(--dourado)}
+.calc-grafico{margin-top:18px;overflow-x:auto}
+.calc-grafico svg{min-width:560px;display:block}
+.calc-grafico .legenda{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.85rem;margin-top:6px}
+.calc-grafico .legenda i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media print{
+  .calc-exportar{display:none!important}
+  .pagina-ferramenta .calc-memoria details.memo,.pagina-ferramenta .calc-memoria summary{background:#fff!important;color:#111!important;border-color:#ccc}
+  .pagina-ferramenta .memo-tabela{font-size:7.5pt}
+  .pagina-ferramenta .memo-tabela td:nth-child(2){color:#444!important}
+  .pagina-ferramenta .memo-tabela tr.trib td:first-child{color:#3c181a!important}
+  .pagina-ferramenta .calc-tabela tr.grupo td{background:#f4efe6!important;color:#3c181a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pagina-ferramenta .calc-projecao td.vence{background:#f4efe6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pagina-ferramenta .calc-projecao td.fase{min-width:0}
+  .pagina-ferramenta .calc-quebra{break-before:page}
+  .pagina-ferramenta .calc-memoria tr,.pagina-ferramenta .calc-projecao tr{break-inside:avoid}
+  .pagina-ferramenta .calc-memoria{break-before:page}
+  .pagina-ferramenta .calc-grafico svg text{fill:#333!important}
+  .pagina-ferramenta .calc-grafico svg line{stroke:#ddd!important}
+  .pagina-ferramenta .calc-grafico{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media print{.pagina-ferramenta .calc-grafico polyline[stroke="#e8e0d0"]{stroke:#666!important}.pagina-ferramenta .calc-grafico circle[fill="#e8e0d0"]{fill:#666!important}.pagina-ferramenta .calc-grafico .legenda i[style*="e8e0d0"]{background:#666!important}}
+.calc-projecao td.fase,.calc-projecao th:nth-child(2){text-align:left!important;white-space:normal!important}

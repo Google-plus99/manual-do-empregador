@@ -24,7 +24,7 @@
       <span>Licença <b id="li-numero"></b>, <span id="li-titular"></span>, válida até <b id="li-venc"></b></span>
       <button type="button" class="link-botao" id="li-sair">Trocar chave</button>
     </div>
-    <button class="btn acao-topo" type="button" id="btn-imprimir">Imprimir relatório</button>
+    <button class="btn acao-topo" type="button" id="btn-imprimir">Salvar em PDF</button>
   </div>
 </header>
 
@@ -46,6 +46,7 @@
         <span class="quadro-num">1</span>
         <h2>O que é o CNPJ técnico</h2>
         <p>É a inscrição no CNPJ do advogado que recebe honorários no próprio CPF, sem sociedade. Com a Reforma Tributária, ele passa a ser contribuinte da CBS e do IBS (LC 214/2025, arts. 21 e 59; Decreto 12.955/2026, art. 105) e o cadastro é obrigatório a partir de 1º de março de 2027.</p>
+        <p class="quadro-valor"><b>A partir de quanto por mês?</b> A lei não fixa um valor mínimo para o advogado. A única dispensa possível é a do nanoempreendedor (LC 214/2025, art. 26, IV): receita abaixo da metade do limite do MEI, que com o limite de R$ 110 mil fica abaixo de <b>R$ 55 mil por ano em 2027 (cerca de R$ 4.583 por mês)</b> e de R$ 70 mil por ano em 2028 (cerca de R$ 5.833 por mês). A Receita Federal entende que a advocacia não pode ser nanoempreendedora, por não constar da lista do MEI, e a OAB/SP orienta no mesmo sentido. Na prática, quem recebe honorários no CPF com habitualidade deve se inscrever, seja qual for o valor.</p>
         <p>Não vira empresa: o Imposto de Renda continua no carnê-leão, pela tabela progressiva, e o INSS segue como contribuinte individual. A inscrição é gratuita, no portal da Receita, com conta gov.br prata ou ouro.</p>
       </article>
       <article class="quadro-calc">
@@ -124,10 +125,30 @@
         <div class="calc-alertas" id="calc-alertas"></div>
       </div>
     </div>
-    <h3 class="titulo-calc calc-detalhe">Detalhe mês a mês</h3>
+    <div class="calc-exportar">
+      <span>Exportar o resultado completo:</span>
+      <button class="btn" type="button" id="btn-excel">Baixar planilha Excel</button>
+      <button class="btn btn-contorno" type="button" id="btn-pdf">Salvar em PDF</button>
+    </div>
+
+    <h3 class="titulo-calc calc-detalhe">Detalhe mês a mês (2027)</h3>
     <div class="tabela-rolagem">
       <table class="tabela calc-tabela" id="calc-tabela"></table>
     </div>
+
+    <div class="calc-memoria" id="calc-memoria-bloco">
+    <h3 class="titulo-calc calc-detalhe">Memória de cálculo</h3>
+    <p class="calc-nota">Como cada valor do mês foi obtido, com a base e a alíquota usadas.</p>
+    <div id="calc-memoria"></div>
+    </div>
+
+    <h3 class="titulo-calc calc-detalhe calc-quebra">A Reforma ano a ano, de 2027 a 2033</h3>
+    <p class="calc-nota">Tributos e quanto fica no bolso por mês em cada opção, com os mesmos dados, até a Reforma ser concluída em 2033. Em destaque, a melhor opção de cada ano.</p>
+    <div class="tabela-rolagem">
+      <table class="tabela calc-tabela calc-projecao" id="calc-projecao"></table>
+    </div>
+    <p class="calc-veredito" id="calc-virada"></p>
+    <div class="calc-grafico" id="calc-grafico"></div>
   </div>
 </section>
 
@@ -137,6 +158,7 @@
     <ul class="premissas-lista">
       <li>Regras de 2027. Imposto de Renda pela tabela mensal vigente, com a redução da Lei 15.270/2025 e o desconto simplificado quando for maior. INSS com o salário mínimo de 2027 (R$ 1.743,00, valor anunciado pelo governo) e o teto de 2026 (R$ 8.475,55) até a divulgação do novo teto em janeiro.</li>
       <li>Em 2027, CBS de referência de 10,5% (cobrada a 10,4%) e IBS de 0,1%, com a redução de 30% da advocacia: 7,35% sobre os honorários, menos os créditos das despesas com nota de empresa do regime regular. A cobrança começa em 1º de março de 2027.</li>
+      <li>Evolução de 2027 a 2033 pela transição da LC 214/2025: em 2027 e 2028, CBS cobrada a 10,4% e IBS de 0,1%; de 2029 a 2032, o IBS sobe 10% da alíquota cheia por ano e o ISS cai na mesma proporção; em 2033, CBS de 10,5% e IBS de 18,7% (estimativa do Comitê Gestor, Resolução CGIBS 14/2026), sem ISS. Com a redução de 30% da advocacia, a carga sobre os honorários vai de 7,35% a 20,44%. Valores em reais de hoje, com os mesmos dados em todos os anos; no Simples, o DAS fica igual.</li>
       <li>Simples Nacional pelo Anexo IV, com ISS no DAS e contribuição patronal de 20% sobre o pró-labore paga à parte. Lucro Presumido com presunção de 32% (35,2% na receita anual acima de R$ 5 milhões), IRPJ, adicional, CSLL e ISS informado.</li>
       <li>Lucros distribuídos ao titular: retenção de 10% acima de R$ 50 mil por mês tratada como antecipação do imposto mínimo anual (Lei 15.270/2025), com redutor de 34% no Lucro Presumido. No Simples, a retenção é discutida na Justiça.</li>
       <li>Estimativa para comparação, para um único advogado sem empregados. Não substitui a análise de contador ou advogado tributarista.</li>

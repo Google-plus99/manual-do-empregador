@@ -26,8 +26,9 @@ export const P = {
     [3600000, .22, 183780],
     [4800000, .33, 828000],
   ],
-  // CBS e IBS (2027): CBS de referência 10,5% cobrada a 10,4% + IBS de teste 0,1%; advocacia com redução de 30%
-  cbs2027: .104, ibs2027: .001, reducaoAdvocacia: .30,
+  // CBS de referência 10,5% (Senado) e IBS estimado em 18,7% (Resolução CGIBS 14/2026), como no simulador;
+  // em 2027 e 2028 a CBS é cobrada a 10,4% com IBS de teste de 0,1%. Advocacia com redução de 30%.
+  cbsReferencia: .105, ibsTeste: .001, ibsReferencia: .187, reducaoAdvocacia: .30,
   pisCofinsPresumido: .0365,
   presuncao: .32, presuncaoAcima5mi: .352, limite5mi: 5000000,
   irpj: .15, adicional: .10, limiteAdicional: 20000, csll: .09,
@@ -67,31 +68,67 @@ export function irpfmAnual(rendaAnual, irPago, lucrosAnuais = 0, cargaEmpresa = 
   return Math.max(0, devido);
 }
 
-const ivaAdvocacia = () => (P.cbs2027 + P.ibs2027) * (1 - P.reducaoAdvocacia);       // 7,35%
-const creditoDe = despesas => despesas * (P.cbs2027 + P.ibs2027) / (1 + P.cbs2027 + P.ibs2027);
+// Transição da Reforma (LC 214/2025), como no simulador: 2027 e 2028 com CBS cobrada a 10,4% e IBS de teste
+// de 0,1%; de 2029 a 2032 o IBS sobe 10% da alíquota cheia por ano e o ISS cai na mesma proporção; 2033 pleno.
+export const ANOS = [2027, 2028, 2029, 2030, 2031, 2032, 2033];
+export const FASES = {
+  2027: 'CBS entra no lugar de PIS e Cofins; IBS em teste (0,1%)',
+  2028: 'Igual a 2027: CBS cheia e IBS em teste',
+  2029: 'IBS com 10% da alíquota; ISS a 90%',
+  2030: 'IBS com 20% da alíquota; ISS a 80%',
+  2031: 'IBS com 30% da alíquota; ISS a 70%',
+  2032: 'IBS com 40% da alíquota; ISS a 60%',
+  2033: 'Reforma concluída: IBS pleno e fim do ISS',
+};
+export function aliquotasDoAno(ano) {
+  if (ano <= 2028) return { cbs: P.cbsReferencia - P.ibsTeste, ibs: P.ibsTeste, fatorIss: 1 };
+  if (ano >= 2033) return { cbs: P.cbsReferencia, ibs: P.ibsReferencia, fatorIss: 0 };
+  const k = (ano - 2028) / 10;
+  return { cbs: P.cbsReferencia, ibs: P.ibsReferencia * k, fatorIss: 1 - k };
+}
 
 // Distribuição de lucros do titular: retenção de 10% sobre o total quando passa de R$ 50 mil no mês
 const irrfLucros = l => (l > P.dividendosLimite ? l * P.dividendosAliquota : 0);
+const soma = itens => itens.reduce((t, it) => t + it[1], 0);
 
-export function calcular(e) {
+// Cada regime devolve: itens = tributos [nome, valor, memória]; base = linhas informativas [nome, valor, memória]
+export function calcular(e, anoPedido) {
+  const ano = anoPedido || e.ano || 2027;
+  const { cbs, ibs, fatorIss } = aliquotasDoAno(ano);
+  const tIva = (cbs + ibs) * (1 - P.reducaoAdvocacia);          // alíquota efetiva da advocacia
   const H = Math.max(0, e.honorarios), D = Math.max(0, e.despesas);
   const Dc = Math.min(D, Math.max(0, e.despesasCredito));
-  const com2027 = e.ano === 2027;
-  const res = {};
+  const CS = Math.max(0, e.custoSociedade);
+  const credito = Dc * (cbs + ibs) / (1 + cbs + ibs);
+  const debito = H * tIva;
+  const ivaLiq = Math.max(0, debito - credito);
+  const memoIva = `${pct2(tIva)} sobre ${brl(H)} (CBS ${pct2(cbs)} + IBS ${pct2(ibs)}, com redução de 30%) = ${brl(debito)}, menos crédito de ${brl(credito)} embutido em ${brl(Dc)} de despesas com nota`;
+  const pl = Math.max(0, e.prolabore);
+  const res = { ano, aliquotas: { cbs, ibs, fatorIss, tIva } };
 
   // ---------- 1) Autônomo com CNPJ técnico ----------
   {
-    const itens = [];
-    const iva = com2027 ? Math.max(0, H * ivaAdvocacia() - creditoDe(Dc)) : 0;
     const inss = H > 0 ? Math.min(H, P.tetoINSS) * P.inssAutonomo : 0;
-    const iss = Math.max(0, e.issAutonomo);
-    const rend = Math.max(0, H - D - iva);         // livro-caixa: despesas e tributos sobre a receita
-    const ir = irMensal(rend, inss + iss);
+    const iss = Math.max(0, e.issAutonomo) * fatorIss;
+    const rend = Math.max(0, H - D - ivaLiq);
+    const deducoes = inss + iss;
+    const ir = irMensal(rend, deducoes);
     const irpfm = irpfmAnual(rend * 12, ir * 12) / 12;
-    itens.push(['CBS e IBS', iva], ['INSS (20% até o teto)', inss], ['ISS', iss], ['IR (carnê-leão)', ir]);
-    if (irpfm > 0.5) itens.push(['Imposto mínimo anual (IRPFM)', irpfm]);
-    const tributos = itens.reduce((t, [, v]) => t + v, 0);
-    res.autonomo = { nome: 'Autônomo com CNPJ técnico', itens, tributos, custos: D, liquido: H - D - tributos, ok: true };
+    const itens = [
+      ['CBS e IBS', ivaLiq, memoIva],
+      ['INSS do autônomo (contribuinte individual)', inss, `20% de ${brl(Math.min(H, P.tetoINSS))} (honorários limitados ao teto de ${brl(P.tetoINSS)})`],
+      ['ISS', iss, fatorIss === 1 ? 'Valor informado' : fatorIss === 0 ? 'ISS extinto em 2033' : `Valor informado × ${pct0(fatorIss)} (redução da transição)`],
+      ['IR (carnê-leão)', ir, `Tabela progressiva sobre ${brl(Math.max(0, rend - Math.max(deducoes, P.descontoSimplificado)))}, com a redução da Lei 15.270/2025`],
+    ];
+    if (irpfm > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', irpfm, `Renda anual de ${brl(rend * 12)}, menos o IR já pago no ano, dividido por 12`]);
+    const base = [
+      ['Honorários', H, 'Média mensal informada; recebidos no CPF'],
+      ['Despesas do escritório', D, 'Deduzidas no livro-caixa'],
+      ['Rendimento tributável (livro-caixa)', rend, 'Honorários menos despesas e CBS/IBS'],
+      ['Deduções do IR', Math.max(deducoes, P.descontoSimplificado), deducoes >= P.descontoSimplificado ? 'INSS e ISS pagos' : `Desconto simplificado de ${brl(P.descontoSimplificado)}, maior que INSS e ISS`],
+    ];
+    const tributos = soma(itens);
+    res.autonomo = { nome: 'Autônomo com CNPJ técnico', curto: 'Autônomo', ok: true, itens, base, tributos, custos: D, liquido: H - D - tributos, lucro: 0, irrf: 0 };
   }
 
   // ---------- 2) Sociedade unipessoal no Simples Nacional ----------
@@ -99,65 +136,106 @@ export function calcular(e) {
     const rbt12 = H * 12;
     const aliq = aliquotaSimples(rbt12);
     if (aliq == null) {
-      res.simples = { nome: 'Sociedade no Simples Nacional', ok: false, motivo: 'Receita anual acima de R$ 4,8 milhões: a sociedade não pode optar pelo Simples Nacional.' };
+      res.simples = { nome: 'Sociedade no Simples Nacional', curto: 'Simples Nacional', ok: false, motivo: 'Receita anual acima de R$ 4,8 milhões: a sociedade não pode optar pelo Simples Nacional.' };
     } else {
-      const pl = Math.max(0, e.prolabore);
+      const f = P.anexoIV.find(([lim]) => rbt12 <= lim);
       const das = H * aliq;
       const cpp = pl * P.cpp;
       const inssT = Math.min(pl, P.tetoINSS) * P.inssTitular;
       const irPL = irMensal(pl, inssT);
-      const lucro = Math.max(0, H - D - e.custoSociedade - das - pl - cpp);
-      // A retenção de 10% sobre lucros acima de R$ 50 mil/mês é antecipação do imposto mínimo anual:
-      // o custo final é o IRPFM apurado no ajuste (o excedente retido é restituído).
+      const lucro = Math.max(0, H - D - CS - das - pl - cpp);
       const irrf = irrfLucros(lucro);
       const irpfm = irpfmAnual((pl + lucro) * 12, irPL * 12) / 12;
-      const itens = [['DAS (' + (aliq * 100).toFixed(2).replace('.', ',') + '%, com ISS e CBS)', das], ['INSS patronal (20% do pró-labore)', cpp], ['INSS do titular (11%)', inssT], ['IR sobre o pró-labore', irPL]];
-      if (irpfm > 0.5) itens.push(['IR mínimo sobre os lucros (IRPFM)', irpfm]);
-      const tributos = itens.reduce((t, [, v]) => t + v, 0);
-      res.simples = { nome: 'Sociedade no Simples Nacional', itens, tributos, custos: D + e.custoSociedade, liquido: H - D - e.custoSociedade - tributos, ok: true, lucro, aliq, irrf };
+      const itens = [
+        ['DAS do Simples (Anexo IV)', das, `${pct2(aliq)} sobre ${brl(H)}: alíquota efetiva da faixa de receita anual até ${brl(f[0])} (nominal ${pct2(f[1])}, dedução ${brl(f[2])}); inclui IRPJ, CSLL, CBS e ISS`],
+        ['INSS patronal (20% do pró-labore)', cpp, `20% de ${brl(pl)}, pago fora do DAS no Anexo IV`],
+        ['INSS do titular (11%)', inssT, `11% de ${brl(Math.min(pl, P.tetoINSS))}`],
+        ['IR sobre o pró-labore', irPL, `Tabela progressiva sobre ${brl(pl)} menos as deduções, com a redução da Lei 15.270/2025`],
+      ];
+      if (irpfm > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', irpfm, `Renda anual de ${brl((pl + lucro) * 12)} (pró-labore e lucros), menos o IR já pago, sem redutor no Simples`]);
+      const base = [
+        ['Honorários', H, `Receita da sociedade; ${brl(rbt12)} por ano`],
+        ['Despesas do escritório', D, 'Informadas'],
+        ['Custo de manter a sociedade', CS, 'Contador, taxas e anuidade da sociedade'],
+        ['Pró-labore do titular', pl, 'Informado'],
+        ['Lucro distribuído ao titular', lucro, 'Honorários menos despesas, custos, DAS, pró-labore e INSS patronal'],
+        ['Retenção na fonte sobre lucros (antecipação)', irrf, irrf > 0 ? '10% sobre lucros acima de R$ 50 mil no mês; compensada no IRPFM' : 'Não há: lucros até R$ 50 mil no mês'],
+      ];
+      const tributos = soma(itens);
+      res.simples = { nome: 'Sociedade no Simples Nacional', curto: 'Simples Nacional', ok: true, itens, base, tributos, custos: D + CS, liquido: H - D - CS - tributos, lucro, aliq, irrf };
     }
   }
 
   // ---------- 3) Sociedade unipessoal no Lucro Presumido ----------
   {
-    const pl = Math.max(0, e.prolabore);
     const anual = H * 12;
     const basePres = (Math.min(anual, P.limite5mi) * P.presuncao + Math.max(0, anual - P.limite5mi) * P.presuncaoAcima5mi) / 12;
     const irpj = basePres * P.irpj + Math.max(0, basePres - P.limiteAdicional) * P.adicional;
     const csll = basePres * P.csll;
-    const sobreReceita = com2027 ? Math.max(0, H * ivaAdvocacia() - creditoDe(Dc)) : H * P.pisCofinsPresumido;
-    const iss = e.issModo === 'fixo' ? Math.max(0, e.issFixo) : H * Math.max(0, e.issPercentual) / 100;
+    const issCheio = e.issModo === 'fixo' ? Math.max(0, e.issFixo) : H * Math.max(0, e.issPercentual) / 100;
+    const iss = issCheio * fatorIss;
     const cpp = pl * P.cpp;
     const inssT = Math.min(pl, P.tetoINSS) * P.inssTitular;
     const irPL = irMensal(pl, inssT);
-    const lucroAntesIR = H - D - e.custoSociedade - sobreReceita - iss - pl - cpp;
+    const lucroAntesIR = H - D - CS - ivaLiq - iss - pl - cpp;
     const lucro = Math.max(0, lucroAntesIR - irpj - csll);
     const cargaEmpresa = lucroAntesIR > 0 ? (irpj + csll) / lucroAntesIR : null;
     const irrf = irrfLucros(lucro);
     const irpfm = irpfmAnual((pl + lucro) * 12, irPL * 12, lucro * 12, cargaEmpresa) / 12;
-    const itens = [[com2027 ? 'CBS e IBS' : 'PIS e Cofins (3,65%)', sobreReceita], ['IRPJ', irpj], ['CSLL', csll], ['ISS', iss], ['INSS patronal (20% do pró-labore)', cpp], ['INSS do titular (11%)', inssT], ['IR sobre o pró-labore', irPL]];
-    if (irpfm > 0.5) itens.push(['IR mínimo sobre os lucros (IRPFM)', irpfm]);
-    const tributos = itens.reduce((t, [, v]) => t + v, 0);
-    res.presumido = { nome: 'Sociedade no Lucro Presumido', itens, tributos, custos: D + e.custoSociedade, liquido: H - D - e.custoSociedade - tributos, ok: true, lucro, irrf };
+    const issMemo = (e.issModo === 'fixo' ? 'Valor fixo informado (sociedade uniprofissional)' : `${pct2(Math.max(0, e.issPercentual) / 100)} sobre ${brl(H)}`) + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`);
+    const itens = [
+      ['CBS e IBS', ivaLiq, memoIva],
+      ['IRPJ', irpj, `15% de ${brl(basePres)} (base presumida)` + (basePres > P.limiteAdicional ? ` + 10% sobre ${brl(basePres - P.limiteAdicional)} acima de R$ 20 mil` : '')],
+      ['CSLL', csll, `9% de ${brl(basePres)} (base presumida)`],
+      ['ISS', iss, issMemo],
+      ['INSS patronal (20% do pró-labore)', cpp, `20% de ${brl(pl)}`],
+      ['INSS do titular (11%)', inssT, `11% de ${brl(Math.min(pl, P.tetoINSS))}`],
+      ['IR sobre o pró-labore', irPL, `Tabela progressiva sobre ${brl(pl)} menos as deduções, com a redução da Lei 15.270/2025`],
+    ];
+    if (irpfm > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', irpfm, `Renda anual de ${brl((pl + lucro) * 12)}, menos o IR já pago, com o redutor de 34% (carga da sociedade de ${cargaEmpresa != null ? pct2(cargaEmpresa) : '-'})`]);
+    const base = [
+      ['Honorários', H, `Receita da sociedade; ${brl(anual)} por ano`],
+      ['Despesas do escritório', D, 'Informadas'],
+      ['Custo de manter a sociedade', CS, 'Contador, taxas e anuidade da sociedade'],
+      ['Base presumida de IRPJ e CSLL', basePres, anual > P.limite5mi ? '32% da receita até R$ 5 milhões por ano e 35,2% acima (LC 224/2025)' : '32% dos honorários'],
+      ['Pró-labore do titular', pl, 'Informado'],
+      ['Lucro distribuído ao titular', lucro, 'Honorários menos despesas, custos, tributos da sociedade, pró-labore e INSS patronal'],
+      ['Retenção na fonte sobre lucros (antecipação)', irrf, irrf > 0 ? '10% sobre lucros acima de R$ 50 mil no mês; compensada no IRPFM' : 'Não há: lucros até R$ 50 mil no mês'],
+    ];
+    const tributos = soma(itens);
+    res.presumido = { nome: 'Sociedade no Lucro Presumido', curto: 'Lucro Presumido', ok: true, itens, base, tributos, custos: D + CS, liquido: H - D - CS - tributos, lucro, irrf };
   }
 
   // Alertas
   const alertas = [];
   const anual = H * 12;
-  if (com2027 && anual > 0 && anual < 55000) alertas.push('Com receita anual abaixo de R$ 55 mil, o autônomo poderia ser nanoempreendedor e ficar fora da CBS e do IBS, mas a aplicação dessa dispensa à advocacia ainda não foi definida. A calculadora considera a cobrança.');
+  if (anual > 0 && anual < 55000) alertas.push('Com receita anual abaixo de R$ 55 mil, o autônomo estaria no limite do nanoempreendedor e ficaria fora da CBS e do IBS, mas a Receita Federal entende que a advocacia não pode usar essa dispensa. A calculadora considera a cobrança.');
   const maiorIrrf = Math.max(res.simples.ok ? res.simples.irrf : 0, res.presumido.irrf);
   if (maiorIrrf > 0) alertas.push(`A distribuição de lucros passa de R$ 50 mil por mês: a sociedade retém 10% na fonte (até ${brl(maiorIrrf)} por mês). Essa retenção é antecipação do imposto mínimo anual, e o que passar do imposto devido volta na declaração; a tabela mostra o custo final. No Simples Nacional, a retenção segue a posição da Receita Federal, mas há decisões liminares que a afastam para sociedades de advogados. No Simples, não aplicamos o redutor de 34%.`);
   if (e.prolabore < P.salarioMinimo) alertas.push('Pró-labore abaixo de um salário mínimo: a contribuição ao INSS do titular não pode ter base menor que o salário mínimo.');
   if (anual > 3600000 && anual <= 4800000) alertas.push('Receita anual acima de R$ 3,6 milhões: no Simples, o ISS passa a ser pago fora do DAS, o que não está detalhado aqui.');
-  if (com2027) alertas.push('Em 2027, a CBS e o IBS do autônomo e do Lucro Presumido podem ser cobrados à parte do cliente. Se forem repassados no preço, o custo sai do bolso do cliente, e o cliente empresa do regime regular aproveita o crédito.');
+  alertas.push('A CBS e o IBS do autônomo e do Lucro Presumido podem ser cobrados à parte do cliente. Se forem repassados no preço, o custo sai do bolso do cliente, e o cliente empresa do regime regular aproveita o crédito.');
   res.alertas = alertas;
   return res;
+}
+
+// Projeção de 2027 a 2033 com os mesmos dados (valores de hoje, sem inflação)
+export function projetar(e) {
+  return ANOS.map(ano => {
+    const r = calcular(e, ano);
+    const regs = ['autonomo', 'simples', 'presumido'];
+    let melhor = null;
+    for (const k of regs) if (r[k].ok && (!melhor || r[k].liquido > r[melhor].liquido)) melhor = k;
+    return { ano, fase: FASES[ano], ...r.aliquotas, autonomo: r.autonomo, simples: r.simples, presumido: r.presumido, melhor };
+  });
 }
 
 // ---------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const pct2 = v => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+const pct0 = v => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) + '%';
 const pct = v => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
 const num = s => {
   const t = String(s || '').replace(/[^\d,.-]/g, '');
@@ -200,19 +278,198 @@ function render(form) {
     ? `Com esses números, a opção <b>${melhor.nome}</b> deixa ${brl(ord[0].liquido - ord[1].liquido)} a mais por mês que a segunda colocada (${ord[1].nome}), ou ${brl((ord[0].liquido - ord[1].liquido) * 12)} por ano.`
     : 'Informe os honorários para comparar.';
 
-  // Tabela detalhada
-  const rotulos = [];
-  validos.forEach(x => x.itens.forEach(([n]) => { if (!rotulos.includes(n)) rotulos.push(n); }));
-  const cel = (x, n) => { const it = x.ok && x.itens.find(([k]) => k === n); return it ? brl(it[1]) : '<span class="nada">-</span>'; };
+  // Detalhe mês a mês: todas as linhas de base e de tributos dos três cenários
+  const ORDEM = ['Honorários', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
+  const ordenar = l => l.sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99));
+  const linhasBase = [], linhasTrib = [];
+  validos.forEach(x => {
+    x.base.forEach(([n]) => { if (!linhasBase.includes(n)) linhasBase.push(n); });
+    x.itens.forEach(([n]) => { if (!linhasTrib.includes(n)) linhasTrib.push(n); });
+  });
+  ordenar(linhasBase);
+  const valor = (x, lista, n) => { const it = x.ok && x[lista].find(([k]) => k === n); return it ? brl(it[1]) : '<span class="nada">-</span>'; };
+  const col = n => regs.map(x => `<td>${x.ok ? n(x) : '-'}</td>`).join('');
+  const grupo = t => `<tr class="grupo"><td colspan="4">${t}</td></tr>`;
   document.getElementById('calc-tabela').innerHTML =
     `<thead><tr><th>Por mês</th>${regs.map(x => `<th>${x.nome.replace('Sociedade no ', 'Sociedade: ')}</th>`).join('')}</tr></thead><tbody>` +
-    `<tr><td>Honorários</td>${regs.map(x => `<td>${x.ok ? brl(H) : '-'}</td>`).join('')}</tr>` +
-    `<tr><td>Despesas e custos</td>${regs.map(x => `<td>${x.ok ? brl(x.custos) : '-'}</td>`).join('')}</tr>` +
-    rotulos.map(n => `<tr><td>${n}</td>${regs.map(x => `<td>${cel(x, n)}</td>`).join('')}</tr>`).join('') +
-    `<tr class="total"><td>Total de tributos</td>${regs.map(x => `<td>${x.ok ? brl(x.tributos) : '-'}</td>`).join('')}</tr>` +
-    `<tr class="total"><td>Fica no bolso</td>${regs.map(x => `<td>${x.ok ? brl(x.liquido) : '-'}</td>`).join('')}</tr></tbody>`;
+    grupo('Receita, custos e remuneração') +
+    linhasBase.map(n => `<tr><td>${n}</td>${regs.map(x => `<td>${valor(x, 'base', n)}</td>`).join('')}</tr>`).join('') +
+    grupo('Tributos') +
+    linhasTrib.map(n => `<tr><td>${n}</td>${regs.map(x => `<td>${valor(x, 'itens', n)}</td>`).join('')}</tr>`).join('') +
+    `<tr class="total"><td>Total de tributos</td>${col(x => brl(x.tributos))}</tr>` +
+    `<tr><td>Carga sobre os honorários</td>${col(x => H > 0 ? pct(x.tributos / H) : '-')}</tr>` +
+    `<tr class="total"><td>Fica no bolso por mês</td>${col(x => brl(x.liquido))}</tr>` +
+    `<tr><td>Fica no bolso no ano</td>${col(x => brl(x.liquido * 12))}</tr></tbody>`;
+
+  // Memória de cálculo
+  document.getElementById('calc-memoria').innerHTML = regs.map(x => x.ok
+    ? `<details class="memo"${x === melhor ? ' open' : ''}><summary>${x.nome}: ${brl(x.tributos)} de tributos por mês</summary>
+        <table class="tabela memo-tabela"><thead><tr><th>Item</th><th>Base e alíquota</th><th>Valor</th></tr></thead><tbody>
+        ${x.base.map(([a, v, m]) => `<tr><td>${a}</td><td>${m}</td><td>${brl(v)}</td></tr>`).join('')}
+        ${x.itens.map(([a, v, m]) => `<tr class="trib"><td>${a}</td><td>${m}</td><td>${brl(v)}</td></tr>`).join('')}
+        <tr class="total"><td>Total de tributos</td><td></td><td>${brl(x.tributos)}</td></tr>
+        <tr class="total"><td>Fica no bolso</td><td>Honorários menos despesas, custos e tributos</td><td>${brl(x.liquido)}</td></tr>
+        </tbody></table></details>`
+    : `<details class="memo"><summary>${x.nome}</summary><p>${x.motivo}</p></details>`).join('');
+
+  // Reforma de 2027 a 2033
+  const proj = projetar(e);
+  const chaves = ['autonomo', 'simples', 'presumido'];
+  document.getElementById('calc-projecao').innerHTML =
+    `<thead><tr><th>Ano</th><th>O que muda</th>${chaves.map(k => `<th>${r[k].curto}<br><small>tributos | fica no bolso</small></th>`).join('')}</tr></thead><tbody>` +
+    proj.map(p => `<tr><td><b>${p.ano}</b></td><td class="fase">${p.fase}<br><small>CBS e IBS da advocacia: ${pct(p.tIva)}</small></td>${chaves.map(k => p[k].ok
+      ? `<td class="${p.melhor === k ? 'vence' : ''}">${brl(p[k].tributos)}<br><b>${brl(p[k].liquido)}</b></td>` : '<td>-</td>').join('')}</tr>`).join('') +
+    `</tbody>`;
+  const venc = proj.map(p => p.melhor);
+  const virada = venc.findIndex(v => v !== venc[0]);
+  document.getElementById('calc-virada').innerHTML = H <= 0 ? '' : virada > 0
+    ? `A melhor opção muda em <b>${proj[virada].ano}</b>: de ${r[venc[0]].nome} para ${r[venc[virada]].nome}. Planeje a mudança com antecedência; a opção pelo regime da sociedade é feita em janeiro.`
+    : `<b>${r[venc[0]].nome}</b> segue como a opção que deixa mais no bolso em todos os anos da transição, com os números informados.`;
+  document.getElementById('calc-grafico').innerHTML = grafico(proj, chaves);
+  ultimo = { e, r, regs, proj, melhor };
 
   document.getElementById('calc-alertas').innerHTML = r.alertas.map(a => `<p>${a}</p>`).join('');
+}
+
+let ultimo = null;
+const CORES = { autonomo: '#c9a84c', simples: '#e8e0d0', presumido: '#b5525c' };
+function grafico(proj, chaves) {
+  const W = 760, Hh = 270, pl = 74, pr = 26, pt = 24, pb = 30;
+  const vals = proj.flatMap(p => chaves.filter(k => p[k].ok).map(k => p[k].liquido));
+  if (!vals.length) return '';
+  let mn = Math.min(...vals), mx = Math.max(...vals); const sp = (mx - mn) || mx || 1; mn = Math.max(0, mn - sp * .15); mx += sp * .15;
+  const X = i => pl + (W - pl - pr) * i / (proj.length - 1), Y = v => pt + (Hh - pt - pb) * (1 - (v - mn) / (mx - mn));
+  let s = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Quanto fica no bolso por mês em cada opção, de 2027 a 2033"><text x="${pl}" y="10" font-size="11" fill="#c9a84c">Fica no bolso por mês</text>`;
+  for (let g = 0; g <= 4; g++) { const v = mn + (mx - mn) * g / 4, y = Y(v); s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.12)"/><text x="${pl - 8}" y="${y + 4}" font-size="11" text-anchor="end" fill="#b9b0a4">${brl(v).replace(/,\d\d$/, '')}</text>`; }
+  proj.forEach((p, i) => s += `<text x="${X(i)}" y="${Hh - 8}" font-size="12" text-anchor="middle" fill="#b9b0a4">${p.ano}</text>`);
+  chaves.forEach(k => {
+    const pts = proj.map((p, i) => p[k].ok ? [X(i), Y(p[k].liquido)] : null).filter(Boolean); if (pts.length < 2) return;
+    s += `<polyline fill="none" stroke="${CORES[k]}" stroke-width="2.5" points="${pts.map(q => q.join(',')).join(' ')}"/>`;
+    pts.forEach(q => s += `<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${CORES[k]}"/>`);
+  });
+  return s + '</svg>' + `<div class="legenda">${chaves.map(k => `<span><i style="background:${CORES[k]}"></i>${proj[0][k].nome}</span>`).join('')}</div>`;
+}
+
+// ---------- Exportar: planilha Excel (ExcelJS sob demanda) e PDF (impressão do navegador) ----------
+let exceljsP = null;
+function carregarExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+  if (exceljsP) return exceljsP;
+  const fontes = ['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'];
+  exceljsP = new Promise((ok, erro) => {
+    const tenta = n => {
+      if (n >= fontes.length) { exceljsP = null; return erro(new Error('ExcelJS')); }
+      const sc = document.createElement('script'); sc.src = fontes[n];
+      sc.onload = () => window.ExcelJS ? ok(window.ExcelJS) : tenta(n + 1);
+      sc.onerror = () => { sc.remove(); tenta(n + 1); };
+      document.head.appendChild(sc);
+    };
+    tenta(0);
+  });
+  return exceljsP;
+}
+const semTags = t => String(t).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '');
+const slug = t => (t || 'calculadora').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'calculadora';
+
+export function montarPlanilha(ExcelJS, d, titular) {
+  const VINHO = 'FF3C181A', DOURADO = 'FFC9A84C', CREME = 'FFF4EFE6';
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Instituto Felipe Lopes';
+  const moeda = '"R$" #,##0.00', porc = '0.00%';
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const sub = `${titular || 'Simulação'} | gerado em ${hoje} | Calculadora da Advocacia, Instituto Felipe Lopes`;
+  const nova = (nome, larguras) => { const ws = wb.addWorksheet(nome, { views: [{ showGridLines: false }] }); ws.columns = larguras.map(w => ({ width: w })); return ws; };
+  const titulo = (ws, t, n) => {
+    ws.mergeCells(1, 1, 1, n); const c = ws.getCell(1, 1); c.value = t;
+    c.font = { bold: true, size: 15, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: VINHO } }; ws.getRow(1).height = 28; c.alignment = { vertical: 'middle' };
+    ws.mergeCells(2, 1, 2, n); const s2 = ws.getCell(2, 1); s2.value = sub; s2.font = { italic: true, size: 9, color: { argb: 'FF555555' } };
+    ws.addRow([]);
+  };
+  const cab = (ws, valores) => { const row = ws.addRow(valores); row.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: VINHO } }; c.alignment = { wrapText: true, vertical: 'middle' }; c.border = { bottom: { style: 'thin', color: { argb: DOURADO } } }; }); return row; };
+  const grupo = (ws, t, n) => { const row = ws.addRow([t]); ws.mergeCells(row.number, 1, row.number, n); row.getCell(1).font = { bold: true, color: { argb: VINHO } }; row.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: CREME } }; };
+  const destaque = row => row.eachCell(c => { c.font = { bold: true }; c.border = { top: { style: 'thin', color: { argb: DOURADO } } }; });
+  const regs = d.regs, ok = regs.filter(x => x.ok), e = d.e;
+
+  // 1) Resumo
+  let ws = nova('Resumo', [44, 24, 24, 24]);
+  titulo(ws, 'Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (2027)', 4);
+  grupo(ws, 'Dados informados (valores mensais)', 4);
+  [['Honorários', e.honorarios], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['ISS do autônomo', e.issAutonomo], ['Pró-labore do titular', e.prolabore], ['Custo de manter a sociedade', e.custoSociedade]]
+    .forEach(([a, v]) => { const r = ws.addRow([a, v]); r.getCell(2).numFmt = moeda; });
+  ws.addRow(['ISS no Lucro Presumido', e.issModo === 'fixo' ? `Valor fixo de ${brl(e.issFixo)} por mês` : `${e.issPercentual.toLocaleString('pt-BR')}% sobre os honorários`]);
+  ws.addRow([]);
+  cab(ws, ['Resultado por mês', ...regs.map(x => x.nome)]);
+  const lin = (rot, f, fmt) => { const r = ws.addRow([rot, ...regs.map(x => x.ok ? f(x) : 'Não se aplica')]); for (let i = 2; i <= 4; i++) if (typeof r.getCell(i).value === 'number') r.getCell(i).numFmt = fmt || moeda; return r; };
+  lin('Total de tributos', x => x.tributos);
+  lin('Carga sobre os honorários', x => e.honorarios > 0 ? x.tributos / e.honorarios : 0, porc);
+  destaque(lin('Fica no bolso por mês', x => x.liquido));
+  lin('Fica no bolso no ano', x => x.liquido * 12);
+  ws.addRow([]);
+  const v = ws.addRow([semTags(document.getElementById('calc-veredito')?.innerHTML || '')]); ws.mergeCells(v.number, 1, v.number, 4); v.getCell(1).alignment = { wrapText: true }; v.height = 36;
+  const vi = ws.addRow([semTags(document.getElementById('calc-virada')?.innerHTML || '')]); ws.mergeCells(vi.number, 1, vi.number, 4); vi.getCell(1).alignment = { wrapText: true }; vi.height = 36;
+
+  // 2) Detalhe mensal
+  ws = nova('Detalhe mensal', [44, 24, 24, 24]);
+  titulo(ws, 'Detalhe mês a mês (2027)', 4);
+  cab(ws, ['Por mês', ...regs.map(x => x.nome)]);
+  const ORDEM = ['Honorários', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
+  const linhas = l => { const nomes = []; ok.forEach(x => x[l].forEach(([n]) => { if (!nomes.includes(n)) nomes.push(n); })); if (l === 'base') nomes.sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99)); return nomes; };
+  const preencher = (l, nomes) => nomes.forEach(n => { const r = ws.addRow([n, ...regs.map(x => { const it = x.ok && x[l].find(([k]) => k === n); return it ? it[1] : '-'; })]); for (let i = 2; i <= 4; i++) r.getCell(i).numFmt = moeda; });
+  grupo(ws, 'Receita, custos e remuneração', 4); preencher('base', linhas('base'));
+  grupo(ws, 'Tributos', 4); preencher('itens', linhas('itens'));
+  destaque(lin('Total de tributos', x => x.tributos));
+  lin('Carga sobre os honorários', x => e.honorarios > 0 ? x.tributos / e.honorarios : 0, porc);
+  destaque(lin('Fica no bolso por mês', x => x.liquido));
+  lin('Fica no bolso no ano', x => x.liquido * 12);
+
+  // 3) Memória de cálculo
+  ws = nova('Memória de cálculo', [40, 90, 18]);
+  titulo(ws, 'Memória de cálculo (valores mensais de 2027)', 3);
+  regs.forEach(x => {
+    grupo(ws, x.nome, 3);
+    if (!x.ok) { ws.addRow([x.motivo]); ws.addRow([]); return; }
+    cab(ws, ['Item', 'Base e alíquota', 'Valor']);
+    [...x.base, ...x.itens].forEach(([a, val, m]) => { const r = ws.addRow([a, semTags(m), val]); r.getCell(3).numFmt = moeda; r.getCell(2).alignment = { wrapText: true, vertical: 'top' }; r.getCell(1).alignment = { vertical: 'top' }; });
+    const t = ws.addRow(['Total de tributos', '', x.tributos]); t.getCell(3).numFmt = moeda; destaque(t);
+    const b = ws.addRow(['Fica no bolso', 'Honorários menos despesas, custos e tributos', x.liquido]); b.getCell(3).numFmt = moeda; destaque(b);
+    ws.addRow([]);
+  });
+
+  // 4) Reforma 2027 a 2033
+  ws = nova('Reforma 2027-2033', [8, 44, 12, 12, 12, 20, 20, 20, 20, 20, 20, 26]);
+  titulo(ws, 'Evolução de 2027 a 2033, até a Reforma Tributária ser concluída', 12);
+  cab(ws, ['Ano', 'O que muda', 'CBS', 'IBS', 'CBS e IBS da advocacia', ...['autonomo', 'simples', 'presumido'].flatMap(k => [`${d.r[k].curto}: tributos por mês`, `${d.r[k].curto}: fica no bolso por mês`]), 'Melhor opção']);
+  d.proj.forEach(p => {
+    const r = ws.addRow([p.ano, p.fase, p.cbs, p.ibs, p.tIva, ...['autonomo', 'simples', 'presumido'].flatMap(k => p[k].ok ? [p[k].tributos, p[k].liquido] : ['-', '-']), p.melhor ? p[p.melhor].nome : '-']);
+    [3, 4, 5].forEach(i => r.getCell(i).numFmt = porc); for (let i = 6; i <= 11; i++) r.getCell(i).numFmt = moeda;
+    r.getCell(2).alignment = { wrapText: true };
+  });
+  ws.addRow([]);
+  const tot = ws.addRow(['', 'Soma de 2027 a 2033 (fica no bolso, 7 anos)', '', '', '', ...['autonomo', 'simples', 'presumido'].flatMap(k => ['', d.proj.reduce((t, p) => t + (p[k].ok ? p[k].liquido * 12 : 0), 0)])]);
+  [7, 9, 11].forEach(i => tot.getCell(i).numFmt = moeda); destaque(tot);
+  ws.addRow([]);
+  const nota = ws.addRow(['', 'Valores em reais de hoje, com os mesmos honorários e despesas em todos os anos e as tabelas de IR e INSS de 2027. No Simples Nacional, o DAS fica igual (o ISS e a CBS já estão dentro dele). A cobrança da CBS começa em 1º de março de 2027; o ano mostra um mês típico.']);
+  ws.mergeCells(nota.number, 2, nota.number, 12); nota.getCell(2).alignment = { wrapText: true }; nota.height = 32;
+
+  // 5) Premissas
+  ws = nova('Premissas', [120]);
+  titulo(ws, 'Premissas e alertas', 1);
+  [...[...document.querySelectorAll('.premissas-lista li')].map(li => li.textContent.trim()), ...d.r.alertas.map(semTags)].forEach(t => { const r = ws.addRow(['• ' + t]); r.getCell(1).alignment = { wrapText: true, vertical: 'top' }; r.height = Math.max(18, Math.ceil(t.length / 115) * 15); });
+  return wb;
+}
+
+async function baixarExcel(btn) {
+  if (!ultimo) return;
+  const antes = btn.textContent; btn.disabled = true; btn.textContent = 'Gerando planilha...';
+  try {
+    const ExcelJS = await carregarExcelJS();
+    const titular = document.querySelector('[name="titular"]')?.value.trim();
+    const buf = await montarPlanilha(ExcelJS, ultimo, titular).xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const a = document.createElement('a'); a.href = url; a.download = `calculadora-advocacia-${slug(titular)}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch (err) {
+    console.error(err); alert('Não foi possível gerar a planilha. Verifique a conexão com a internet e tente de novo.');
+  } finally { btn.disabled = false; btn.textContent = antes; }
 }
 
 // Ponto de informação (i) em cada campo, como no simulador
@@ -271,6 +528,11 @@ function iniciar() {
   const form = document.getElementById('calc-form');
   if (!form) return;
   iniciarDicas(form);
+  document.getElementById('btn-excel')?.addEventListener('click', ev => baixarExcel(ev.currentTarget));
+  document.getElementById('btn-pdf')?.addEventListener('click', () => {
+    document.querySelectorAll('details.memo').forEach(d => d.open = true);
+    try { window.print(); } catch (err) { alert('A impressão não está disponível aqui. Baixe a planilha ou abra a calculadora em uma aba própria.'); }
+  });
   const issModo = form.elements.issModo;
   const trocaIss = () => {
     document.getElementById('campo-iss-perc').hidden = issModo.value !== 'percentual';
