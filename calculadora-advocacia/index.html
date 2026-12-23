@@ -180,16 +180,16 @@
             <input name="custoSociedade" inputmode="decimal" value="500,00">
             <small>Contador, taxas e anuidade da sociedade na OAB.</small>
           </label>
-          <label>ISS no Lucro Presumido
+          <label>ISS no Lucro Presumido: como a sociedade paga?
             <select name="issModo">
-              <option value="percentual">Percentual sobre os honorários</option>
-              <option value="fixo">Valor fixo (sociedade uniprofissional)</option>
+              <option value="percentual">Percentual sobre o faturamento (regra geral)</option>
+              <option value="fixo">Valor fixo por advogado (uniprofissional)</option>
             </select>
           </label>
           <div class="iss-opcoes">
-            <p class="iss-opcao" data-iss="percentual"><b>Percentual sobre os honorários:</b> regra geral. A sociedade paga ao município a alíquota do ISS (de 2% a 5%) sobre tudo o que fatura no mês, como qualquer empresa de serviços. O valor cresce junto com o faturamento.</p>
-            <p class="iss-opcao" data-iss="fixo"><b>Valor fixo (sociedade uniprofissional):</b> regime especial do Decreto-Lei 406/1968 (art. 9º, §§ 1º e 3º). O município cobra um valor fixo por advogado sócio, empregado ou associado que presta serviço em nome da sociedade, qualquer que seja o faturamento. Vale para a sociedade de advogados registrada na OAB em que todos atuam pessoalmente na advocacia, sem caráter empresarial. Depende de pedido e enquadramento no município, que costuma conferir esses requisitos. Em geral é bem mais barato quando o faturamento é alto.</p>
-            <small>No Simples Nacional o ISS já está dentro do DAS, por isso esta escolha só afeta o Lucro Presumido.</small>
+            <p class="iss-guia"><b>Qual escolher?</b> Se a prefeitura já enquadrou a sociedade como uniprofissional e cobra um valor fixo por advogado, escolha <b>Valor fixo</b>. Se não tem esse enquadramento ou não sabe, escolha <b>Percentual</b>.</p>
+            <p class="iss-opcao" data-iss="percentual"><b>Percentual:</b> alíquota do município (2% a 5%) sobre o faturamento. Sobe junto com a receita.</p>
+            <p class="iss-opcao" data-iss="fixo"><b>Valor fixo:</b> mesmo valor todo mês por advogado, qualquer que seja a receita (Decreto-Lei 406/1968, art. 9º). Depende de pedido à prefeitura.</p>
           </div>
           <label id="campo-iss-perc">Alíquota do ISS (%)
             <input name="issPercentual" inputmode="decimal" value="5,00">

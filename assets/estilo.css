@@ -707,3 +707,5 @@ section.ferramenta{padding:48px 0 64px}
 .iss-opcao.ativa{border-left-color:var(--dourado);background:rgba(201,162,77,.10);color:inherit}
 .iss-opcoes small{font-size:.8rem;color:var(--suave)}
 @media print{.iss-opcoes{display:none!important}}
+.iss-guia{margin:0;font-size:.86rem;line-height:1.5;padding:10px 12px;background:rgba(201,162,77,.12);border-left:3px solid var(--dourado)}
+.iss-guia b{color:var(--dourado)}
