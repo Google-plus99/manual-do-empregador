@@ -15,7 +15,8 @@ const b64u = bytes => {
 import { LICENCA_MESES } from "../assets/catalogo.js"; // prazo definido no catálogo
 export { LICENCA_MESES };
 
-export async function gerarLicenca({ nome, idPagamento, dataAprovacao }) {
+// produtos: códigos das ferramentas liberadas pela chave (ex.: ["rc"], ["adv"], ["rc","adv"]).
+export async function gerarLicenca({ nome, idPagamento, dataAprovacao, produtos = ["rc"] }) {
   const jwk = ENV.LIC_CHAVE_PRIVADA;
   if (!jwk) throw new Error("LIC_CHAVE_PRIVADA não configurada");
 
@@ -34,6 +35,7 @@ export async function gerarLicenca({ nome, idPagamento, dataAprovacao }) {
     e: venc.toISOString().slice(0, 10),                                           // vencimento
   };
   if (ENV.LIC_DOMINIO) dados.h = ENV.LIC_DOMINIO.trim();                // domínio permitido
+  dados.p = produtos;                                                    // ferramentas liberadas
 
   const corpo = "RC1." + b64u(new TextEncoder().encode(JSON.stringify(dados)));
   const assinatura = await subtle.sign(

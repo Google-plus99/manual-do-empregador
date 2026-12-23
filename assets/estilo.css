@@ -559,3 +559,71 @@ footer .legal{border-top:1px solid var(--linha);padding-top:22px;font-size:.82re
 .calc-alertas p{font-size:.86rem;color:var(--suave);padding:10px 0 10px 16px;border-left:2px solid var(--dourado);margin:12px 0 0}
 @media(max-width:1000px){.calc{grid-template-columns:1fr}}
 @media(max-width:720px){.calc-cards{grid-template-columns:1fr}.calc-card h3{min-height:0}}
+
+/* ---------- ferramenta licenciada: calculadora da advocacia ---------- */
+.pagina-ferramenta .topo-ferramenta .container{display:flex;align-items:center;gap:24px}
+.licenca-info{margin-left:auto;font-size:.82rem;color:var(--suave);display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.licenca-info b{color:#fff}
+.link-botao{background:none;border:0;padding:0;color:var(--dourado);font:inherit;text-decoration:underline;cursor:pointer}
+.topo-ferramenta .acao-topo{display:inline-flex}
+section.ferramenta{padding:48px 0 64px}
+.titulo-ferramenta{font-size:clamp(2.2rem,4.5vw,3.4rem);margin-bottom:10px}
+.ferramenta-notas{padding:24px 0 72px}
+.premissas-lista{padding-left:18px;color:var(--suave);font-size:.9rem;display:grid;gap:8px;max-width:980px}
+.relatorio-cabecalho,.relatorio-dados{display:none}
+.gate{position:fixed;inset:0;z-index:200;background:rgba(11,8,9,.92);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.gate[hidden]{display:none}
+.gate-caixa{width:min(520px,100%);background:var(--superficie);border:1px solid var(--linha);border-top:3px solid var(--dourado);padding:30px 28px;display:grid;gap:14px}
+.gate-caixa h2{font-size:2rem;margin:0}
+.gate-caixa p{margin:0;color:var(--suave)}
+.gate-caixa label{font-weight:600;font-size:.92rem}
+.gate-caixa textarea{min-height:110px;font-family:Consolas,Menlo,monospace;font-size:.8rem;word-break:break-all}
+.gate-termos{display:block;font-weight:400!important;font-size:.86rem!important;line-height:1.5}
+.gate-termos input{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--dourado)}
+.gate-erro{color:#f0a3a3!important;font-size:.88rem;min-height:1.2em}
+.banner-teste{background:var(--dourado);color:#1a1208;text-align:center;font-weight:700;font-size:.82rem;letter-spacing:.06em;padding:8px 16px}
+@media(max-width:760px){.licenca-info{display:none!important}.topo-ferramenta .acao-topo{margin-left:auto;padding:0 16px;font-size:.72rem}}
+
+/* relatório impresso: fundo branco, só o resultado */
+@media print{
+  @page{size:A4;margin:14mm}
+  body.pagina-ferramenta{background:#fff!important;color:#1d1d1d}
+  .pagina-ferramenta *{color:#1d1d1d!important;box-shadow:none!important;text-shadow:none!important}
+  .pagina-ferramenta .topo,.pagina-ferramenta .gate,.pagina-ferramenta .calc-form,.pagina-ferramenta .banner-teste,.pagina-ferramenta .intro,.pagina-ferramenta .flutuante{display:none!important}
+  .pagina-ferramenta section{background:#fff!important;padding:8px 0!important}
+  .relatorio-cabecalho{display:flex!important;align-items:center;gap:14px;border-bottom:2px solid #3c181a;padding-bottom:10px;margin-bottom:8px;font-size:10pt}
+  .relatorio-meta{margin-left:auto;text-align:right}
+  .relatorio-dados{display:block!important;font-size:8pt;margin:0 0 4px;padding:6px 8px;background:#f6f3f3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pagina-ferramenta .titulo-ferramenta{font-size:20pt;margin:4px 0}
+  .pagina-ferramenta .titulo-ferramenta .v,.pagina-ferramenta .sobretitulo{color:#3c181a!important}
+  .pagina-ferramenta .calc{display:block;margin-top:8px}
+  .pagina-ferramenta .calc-cards{grid-template-columns:repeat(3,1fr);gap:8px}
+  .pagina-ferramenta .calc-card{background:#fff!important;border:1px solid #bbb;padding:10px}
+  .pagina-ferramenta .calc-card.melhor{border:2px solid #3c181a}
+  .pagina-ferramenta .calc-card .selo{background:#3c181a!important;color:#fff!important}
+  .pagina-ferramenta .calc-veredito{background:#f4efe6!important;border-left:3px solid #3c181a}
+  .pagina-ferramenta .tabela th{background:#3c181a!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pagina-ferramenta .tabela tbody tr:nth-child(even) td{background:#f6f3f3!important}
+  .pagina-ferramenta .calc-tabela{min-width:0;width:100%;font-size:8pt}
+  .pagina-ferramenta .calc-tabela td,.pagina-ferramenta .calc-tabela th{min-width:0!important;padding:5px 6px}
+  .pagina-ferramenta .calc-tabela th{white-space:normal!important;letter-spacing:.02em;font-size:7pt}
+  .pagina-ferramenta .calc-tabela td:first-child{width:30%}
+  .pagina-ferramenta .container{max-width:none;padding:0}
+  .pagina-ferramenta .calc-card{padding-top:20px!important}
+  .pagina-ferramenta .calc-detalhe{margin-top:12px;break-before:auto}
+  .pagina-ferramenta tr{break-inside:avoid}
+  .pagina-ferramenta .tabela-rolagem{overflow:visible}
+  .pagina-ferramenta .calc-alertas p,.pagina-ferramenta .premissas-lista{font-size:8pt}
+  .pagina-ferramenta .calc-card.melhor,.pagina-ferramenta .calc-card .selo,.pagina-ferramenta .calc-veredito{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.destaques-duas{grid-template-columns:1fr 1fr;margin-top:28px}
+@media(max-width:700px){.destaques-duas{grid-template-columns:1fr}}
+.precos.cinco{grid-template-columns:repeat(5,1fr);gap:14px}
+.precos.cinco .preco-card{padding:26px 18px 22px}
+.precos.cinco .preco-card h3{font-size:1.3rem}
+@media(max-width:1180px){.precos.cinco{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:860px){.precos.cinco{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.precos.cinco{grid-template-columns:1fr}}
+#calculadora{overflow-x:clip}
+#calculadora .produto-capa{width:100%;max-width:420px}
+.tela .regime strong{white-space:nowrap}

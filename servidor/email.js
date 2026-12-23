@@ -77,21 +77,23 @@ function moldura({ sobretitulo, titulo, intro, blocos = [], logo = LOGO_SIMBOLO 
 }
 
 // ---------------------------------------------------------------------
-// Entrega ao comprador (e-books e simulador)
+// Entrega ao comprador (e-books, simulador e calculadora)
+// acessos: [{nome, link}] das ferramentas liberadas pela chave (uma chave vale para todas)
 // ---------------------------------------------------------------------
-export function htmlEntrega({ nome, oferta, downloads = [], licenca, linkSimulador, whatsapp, logo }) {
+export function htmlEntrega({ nome, oferta, downloads = [], licenca, acessos = [], whatsapp, logo }) {
   const blocos = [];
   const arquivos = downloads.filter(d => d.url);
   if (arquivos.length) blocos.push(rotuloDourado("E-books") + nota("Os links valem por 7 dias. Baixe e guarde os arquivos.") +
     arquivos.map(d => botao(d.url, "Baixar " + esc(d.titulo), "vinho", true)).join(""));
-  if (licenca) {
-    const abrir = `${linkSimulador}?chave=${encodeURIComponent(licenca.chave)}`;
-    blocos.push(rotuloDourado("Simulador Tributário Regime Certo") +
+  if (licenca && acessos.length) {
+    const nomes = acessos.map(a => a.nome).join(" e ");
+    blocos.push(rotuloDourado(esc(nomes)) +
       tabela([["Licença", esc(licenca.numero)], ["Válida até", esc(dataBR(licenca.vencimento))], ["Titular", esc(licenca.titular)]]) +
-      `<div style="height:16px"></div>` + botao(abrir, "Abrir o simulador", "vinho", true) +
+      `<div style="height:16px"></div>` +
+      acessos.map(a => botao(`${a.link}?chave=${encodeURIComponent(licenca.chave)}`, "Abrir: " + esc(a.nome), "vinho", true)).join("") +
       `<div style="${F};color:${COR.suave};font-size:13px;margin:8px 0">Sua chave de licença (guarde este e-mail):</div>` +
       `<div style="font-family:Consolas,Menlo,monospace;font-size:12px;background:${COR.vinho};border-left:3px solid ${COR.dourado};color:${COR.texto};padding:12px 14px;word-break:break-all">${esc(licenca.chave)}</div>` +
-      `<div style="height:10px"></div>` + nota(`O botão acima já abre o simulador com a chave preenchida. Em outro computador, abra ${esc(linkSimulador)} e cole a chave.`));
+      `<div style="height:10px"></div>` + nota(`Os botões acima já abrem ${acessos.length > 1 ? "as ferramentas" : "a ferramenta"} com a chave preenchida. Em outro computador, abra ${acessos.map(a => esc(a.link)).join(" ou ")} e cole a chave.`));
   }
   const zap = whatsapp ? `https://wa.me/${whatsapp}` : "";
   blocos.push(nota(`Alguma dificuldade? ${zap ? `Fale conosco pelo ${linkClaro(zap, "WhatsApp")} ou responda este e-mail.` : "Responda este e-mail."}`));
@@ -99,11 +101,12 @@ export function htmlEntrega({ nome, oferta, downloads = [], licenca, linkSimulad
     intro: `Obrigado por comprar <b style="color:${COR.texto}">${esc(oferta)}</b>. Abaixo está tudo o que você precisa para acessar.`, blocos });
 }
 
-function textoEntrega({ nome, oferta, downloads = [], licenca, linkSimulador, whatsapp }) {
+function textoEntrega({ nome, oferta, downloads = [], licenca, acessos = [], whatsapp }) {
   let t = `${primeiroNome(nome) || "Olá"}, sua compra foi confirmada.\nObrigado por comprar ${oferta}.\n\n`;
   const arquivos = downloads.filter(d => d.url);
   if (arquivos.length) t += "E-BOOKS (links válidos por 7 dias):\n" + arquivos.map(d => `${d.titulo}: ${d.url}`).join("\n") + "\n\n";
-  if (licenca) t += `SIMULADOR TRIBUTÁRIO\nLicença nº ${licenca.numero}, válida até ${dataBR(licenca.vencimento)}.\nAbrir: ${linkSimulador}?chave=${encodeURIComponent(licenca.chave)}\nChave: ${licenca.chave}\n\n`;
+  if (licenca && acessos.length) t += `LICENÇA (${acessos.map(a => a.nome).join(" e ")})\nLicença nº ${licenca.numero}, válida até ${dataBR(licenca.vencimento)}.\n` +
+    acessos.map(a => `Abrir ${a.nome}: ${a.link}?chave=${encodeURIComponent(licenca.chave)}`).join("\n") + `\nChave: ${licenca.chave}\n\n`;
   const zap = whatsapp ? `https://wa.me/${whatsapp}` : "";
   return t + `Alguma dificuldade? ${zap ? "WhatsApp: " + zap + " ou " : ""}responda este e-mail.\nInstituto Felipe Lopes`;
 }

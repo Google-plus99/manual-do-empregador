@@ -22,7 +22,7 @@ export default async function statusPix(request) {
     const norm = v => String(v || "").trim().toLowerCase();
     const emailCompra = norm(p.metadata?.email || p.payer?.email);
     if (resposta.status === "approved" && (!emailCompra || norm(q.get("email")) !== emailCompra)) {
-      delete resposta.downloads; delete resposta.licenca; delete resposta.link_simulador;
+      delete resposta.downloads; delete resposta.licenca; delete resposta.link_simulador; delete resposta.acessos;
       resposta.confirme_email = true;
     }
     return json(resposta);

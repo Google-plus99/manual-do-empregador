@@ -1354,6 +1354,8 @@ async function verificarLicenca(chave){
     d=JSON.parse(new TextDecoder().decode(b64u(p[1])));
   }catch(e){throw licErro('formato')}
   if(!ok) throw licErro('assinatura');
+  // Chaves com a lista de ferramentas (desde 23/12/2026) só valem se incluírem o simulador ('rc')
+  if(Array.isArray(d.p)&&!d.p.includes('rc')) throw licErro('produto',d);
   if((CONFIG.licencasRevogadas||[]).includes(d.i)) throw licErro('revogada',d);
   if(d.e&&new Date(d.e+'T23:59:59')<new Date()) throw licErro('vencida',d);
   if(d.h){
@@ -1369,6 +1371,7 @@ const LIC_MSG={
   vencida:'Esta licença venceu. Fale com o suporte para renovar.',
   revogada:'Esta licença foi cancelada. Fale com o suporte.',
   dominio:'Esta licença não vale para este endereço.',
+  produto:'Esta chave é de outra ferramenta do Instituto. Use a chave da licença do Simulador Tributário.',
   cripto:'Este navegador não permite verificar a licença. Abra o simulador pelo endereço seguro (https) em um navegador atualizado.'
 };
 function travarApp(on){document.querySelectorAll('header.top,.app,footer').forEach(el=>{if(on) el.setAttribute('inert',''); else el.removeAttribute('inert')})}

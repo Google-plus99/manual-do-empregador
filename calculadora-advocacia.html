@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora da Advocacia: CNPJ técnico ou sociedade unipessoal | Instituto Felipe Lopes</title>
-<meta name="description" content="Compare a tributação do advogado autônomo com CNPJ técnico e da sociedade unipessoal de advocacia (Simples Nacional e Lucro Presumido) com as regras de 2026 e 2027.">
+<meta name="description" content="Calculadora da Advocacia: compare a tributação do advogado autônomo com CNPJ técnico e da sociedade unipessoal de advocacia, no Simples Nacional e no Lucro Presumido, com as regras de 2026 e 2027.">
 <meta property="og:title" content="Calculadora da Advocacia: CNPJ técnico ou sociedade unipessoal">
 <meta property="og:description" content="Compare a tributação do advogado autônomo com CNPJ técnico e da sociedade unipessoal de advocacia, com as regras da Reforma Tributária.">
 <meta property="og:type" content="website">
@@ -15,7 +15,6 @@
 <link rel="preload" href="assets/fontes/saira.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/estilo.css">
 <script type="module" src="assets/app.js"></script>
-<script type="module" src="assets/calculadora-advocacia.js"></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -37,7 +36,7 @@
         <li><a href="cursos.html">Cursos</a></li>
       </ul>
     </nav>
-    <a class="btn acao-topo" href="#calculadora">Calcular</a>
+    <a class="btn acao-topo" href="#comprar">Comprar</a>
     <button class="abrir-menu" type="button" aria-label="Abrir menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   </div>
 </header>
@@ -48,18 +47,20 @@
   <div class="container">
     <div>
       <p class="migalha"><a href="index.html">Início</a> / Calculadora da Advocacia</p>
-      <span class="sobretitulo">Ferramenta gratuita para advogados</span>
+      <span class="sobretitulo">Ferramenta online para advogados, licença de <span data-licenca>12 meses</span></span>
       <h1>CNPJ técnico ou <span class="v">sociedade unipessoal?</span></h1>
-      <p class="intro">Com a Reforma Tributária, o advogado que atua como pessoa física passa a ter inscrição no CNPJ e a recolher CBS e IBS sobre os honorários. Compare quanto sobra no seu bolso como autônomo com CNPJ técnico e como sociedade unipessoal de advocacia, no Simples Nacional ou no Lucro Presumido.</p>
+      <p class="intro">Com a Reforma Tributária, o advogado que atua como pessoa física passa a ter inscrição no CNPJ e a recolher CBS e IBS sobre os honorários. Descubra, com os números do seu escritório, quanto sobra no seu bolso como autônomo com CNPJ técnico e como sociedade unipessoal de advocacia, no Simples Nacional ou no Lucro Presumido.</p>
       <ul class="checks">
         <li>Imposto de Renda pela tabela de 2026, com a redução da Lei 15.270/2025</li>
         <li>INSS, ISS, CBS e IBS com a redução de 30% da advocacia</li>
         <li>Dividendos acima de R$ 50 mil por mês e imposto mínimo anual</li>
       </ul>
-      <div class="botoes">
-        <a class="btn" href="#calculadora">Fazer a simulação</a>
-        <a class="btn btn-contorno" href="#cnpj-tecnico">Entender o CNPJ técnico</a>
+      <div class="caixa-preco" id="comprar">
+        <div><div class="de" data-de="calculadora">de <span>R$ 97,00</span></div><div class="preco"><small>R$</small> <span data-preco="calculadora">47</span></div><p class="lancamento">Condição de lançamento</p></div>
+        <button class="btn" type="button" data-comprar="calculadora">Comprar a calculadora</button>
       </div>
+      <p class="nota">Pagamento via Pix ou cartão de crédito. Acesso liberado na tela de confirmação, logo após a aprovação.</p>
+      <p class="nota" style="margin-top:6px">Já tem licença? <a href="calculadora-advocacia/">Acessar a calculadora</a>.</p>
     </div>
     <aside class="alerta-calc" aria-label="Prazo">
       <span class="sobretitulo">Atenção ao prazo</span>
@@ -117,74 +118,57 @@
   </div>
 </section>
 
-<section class="nevoa" id="calculadora">
-  <div class="container">
-    <span class="sobretitulo">Simulação</span>
-    <h2>Calculadora da <span class="v">Advocacia</span></h2>
-    <p class="intro">Informe a média mensal do seu escritório. Os valores são estimativas para comparação e consideram um único advogado, sem empregados.</p>
-
-    <div class="calc">
-      <form class="calc-form" id="calc-form" novalidate>
-        <fieldset class="calc-ano">
-          <legend>Ano da simulação</legend>
-          <label><input type="radio" name="ano" value="2026"> 2026 (regras atuais)</label>
-          <label><input type="radio" name="ano" value="2027" checked> 2027 (com CBS e IBS)</label>
-        </fieldset>
-        <label>Honorários recebidos por mês (R$)
-          <input name="honorarios" inputmode="decimal" value="15.000,00">
-          <small>Média mensal, sem a sucumbência que você queira separar.</small>
-        </label>
-        <label>Despesas do escritório por mês (R$)
-          <input name="despesas" inputmode="decimal" value="2.000,00">
-          <small>Aluguel, sistemas, telefone, materiais. No autônomo, entram no livro-caixa.</small>
-        </label>
-        <label>Dessas despesas, quanto tem nota de empresa do regime regular (R$)
-          <input name="despesasCredito" inputmode="decimal" value="1.000,00">
-          <small>Em 2027, geram crédito de CBS e IBS para o autônomo e no Lucro Presumido.</small>
-        </label>
-        <label>ISS do autônomo por mês (R$)
-          <input name="issAutonomo" inputmode="decimal" value="0,00">
-          <small>Consulte o valor fixo do seu município e divida por 12 se for anual.</small>
-        </label>
-        <div class="calc-grupo">
-          <p class="calc-sub">Sociedade unipessoal</p>
-          <label>Pró-labore mensal do titular (R$)
-            <input name="prolabore" inputmode="decimal" value="1.621,00">
-            <small>Padrão: um salário mínimo de 2026.</small>
-          </label>
-          <label>Custo de manter a sociedade por mês (R$)
-            <input name="custoSociedade" inputmode="decimal" value="500,00">
-            <small>Contador, taxas e anuidade da sociedade na OAB.</small>
-          </label>
-          <label>ISS no Lucro Presumido
-            <select name="issModo">
-              <option value="percentual">Percentual sobre os honorários</option>
-              <option value="fixo">Valor fixo (sociedade uniprofissional)</option>
-            </select>
-          </label>
-          <label id="campo-iss-perc">Alíquota do ISS (%)
-            <input name="issPercentual" inputmode="decimal" value="5,00">
-          </label>
-          <label id="campo-iss-fixo" hidden>ISS fixo por mês (R$)
-            <input name="issFixo" inputmode="decimal" value="0,00">
-          </label>
-        </div>
-      </form>
-
-      <div class="calc-resultado" aria-live="polite">
-        <div class="calc-cards" id="calc-cards"></div>
-        <p class="calc-veredito" id="calc-veredito"></p>
-        <div class="calc-alertas" id="calc-alertas"></div>
+<section class="escuro" id="calculadora">
+  <div class="container duas-colunas">
+    <div>
+      <span class="sobretitulo">A ferramenta</span>
+      <h2>O que a <span class="v">calculadora</span> faz</h2>
+      <div class="destaques destaques-duas">
+        <div><h3>Três cenários lado a lado</h3><p>Autônomo com CNPJ técnico, sociedade unipessoal no Simples Nacional e no Lucro Presumido, com quanto sobra por mês e por ano.</p></div>
+        <div><h3>2026 e 2027</h3><p>Compare as regras atuais com a entrada da CBS e do IBS, já com a redução de 30% da advocacia e os créditos das despesas.</p></div>
+        <div><h3>Imposto de Renda atualizado</h3><p>Tabela mensal com a redução da Lei 15.270/2025, livro-caixa do autônomo e IR sobre o pró-labore.</p></div>
+        <div><h3>Lucros e imposto mínimo</h3><p>Retenção de 10% acima de R$ 50 mil por mês e imposto mínimo anual, com o redutor de 34% no Lucro Presumido.</p></div>
+        <div><h3>ISS do seu município</h3><p>Valor fixo do autônomo e da sociedade uniprofissional, ou percentual sobre os honorários.</p></div>
+        <div><h3>Relatório para imprimir</h3><p>Resultado com detalhe mês a mês e premissas, pronto para salvar em PDF ou entregar a quem decide com você.</p></div>
       </div>
     </div>
-    <h3 class="titulo-calc calc-detalhe">Detalhe mês a mês</h3>
-    <div class="tabela-rolagem">
-      <table class="tabela calc-tabela" id="calc-tabela"></table>
+    <div class="produto-capa"><div class="tela" role="img" aria-label="Exemplo de resultado da calculadora comparando os três cenários">
+      <div class="tela-barra"><i></i><i></i><i></i><span>Calculadora da Advocacia</span></div>
+      <div class="tela-corpo">
+        <div class="tela-emp"><span><b>Honorários de R$ 15 mil</b> por mês</span><span>2027</span></div>
+        <div class="regime"><small>Autônomo com CNPJ técnico</small><strong>R$ 8,4 mil</strong></div>
+        <div class="regime melhor"><small>Sociedade no Simples, sobra mais</small><strong>R$ 11,3 mil</strong></div>
+        <div class="regime"><small>Sociedade no Lucro Presumido</small><strong>R$ 9,1 mil</strong></div>
+        <div class="tela-emp" style="margin:10px 0 0"><span>Valor que fica no bolso por mês</span></div>
+      </div>
+    </div><p class="ilustrativo">Imagem ilustrativa com valores de exemplo.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="container duas-colunas">
+    <div>
+      <h2>Como funciona o <span class="v">acesso</span></h2>
+      <ol class="sumario">
+        <li>Pague com Pix aqui no site, pelo QR Code ou pelo código copia e cola, ou com cartão de crédito na página segura do Mercado Pago.</li>
+        <li>Na tela de confirmação, copie a sua chave de licença. Ela também chega por e-mail.</li>
+        <li>Abra a calculadora, cole a chave e aceite os termos. O navegador guarda a chave.</li>
+      </ol>
+      <p class="nota" style="margin-top:16px">Sem login e sem senha. Em outro computador, basta colar a chave de novo. Os números do escritório ficam só no seu navegador.</p>
+    </div>
+    <div>
+      <h2>Para quem <span class="v">é</span></h2>
+      <ul class="checks">
+        <li>Advogado autônomo que precisa decidir até março de 2027 se segue como pessoa física ou abre a sociedade unipessoal;</li>
+        <li>Quem já tem sociedade unipessoal e quer comparar Simples Nacional e Lucro Presumido com a CBS;</li>
+        <li>Contadores e consultores que atendem advogados e querem um relatório claro para o cliente.</li>
+      </ul>
+      <div class="botoes"><button class="btn" type="button" data-comprar="calculadora">Comprar a calculadora</button></div>
     </div>
   </div>
 </section>
 
-<section id="premissas">
+<section class="nevoa" id="premissas">
   <div class="container">
     <span class="sobretitulo">Como calculamos</span>
     <h2>Premissas e <span class="v">limites</span></h2>
@@ -199,13 +183,14 @@
   </div>
 </section>
 
-<section class="nevoa">
+<section>
   <div class="container duas-colunas">
     <div>
       <h2>Precisa decidir com <span class="v">segurança?</span></h2>
       <p class="intro">A equipe do Instituto analisa os números do seu escritório e o perfil dos seus clientes para indicar a melhor forma de atuação na transição da Reforma.</p>
     </div>
     <div class="botoes" style="align-self:center">
+      <button class="btn" type="button" data-comprar="calculadora">Comprar a calculadora</button>
       <a class="btn js-whats" href="#">Falar com a equipe</a>
       <a class="btn btn-contorno" href="advocacia-empreendedora.html">Conhecer o e-book Advocacia Empreendedora</a>
     </div>
@@ -224,11 +209,11 @@
         <a href="manual-do-empregador.html">Manual do Empregador</a>
         <a href="cartilha-do-bom-fornecedor.html">Cartilha do Bom Fornecedor</a>
         <a href="simulador-tributario.html">Simulador Tributário</a>
+        <a href="calculadora-advocacia.html">Calculadora da Advocacia</a>
         <a href="advocacia-empreendedora.html">Advocacia Empreendedora</a>
         <a href="index.html#precos">Preços</a>
         <a href="consultoria.html">Consultoria para empresas</a>
         <a href="cursos.html">Cursos</a>
-        <a href="calculadora-advocacia.html">Calculadora da Advocacia</a>
       </div>
       <div>
         <h4>Atendimento</h4>

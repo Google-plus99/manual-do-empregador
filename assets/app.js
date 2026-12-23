@@ -66,14 +66,23 @@ function renderEntrega(s) {
     else { a.href = linkWhats(`Olá! Paguei e preciso receber o arquivo ${d.titulo}.`); a.textContent = `Receber ${d.titulo} pelo WhatsApp`; }
     caixa.appendChild(a);
   });
-  const temSim = OFERTAS[s.oferta]?.itens.includes("simulador");
-  $("bloco-licenca").hidden = !(temSim && s.licenca);
-  $("lic-erro").hidden = !(temSim && !s.licenca);
-  if (temSim && s.licenca) {
+  // Ferramentas com licença (simulador e calculadora): uma chave libera todas as compradas
+  const itens = OFERTAS[s.oferta]?.itens || [];
+  const ferramentas = itens.filter(i => PRODUTOS[i]?.tipo === "licenca");
+  const temLic = ferramentas.length > 0;
+  $("bloco-licenca").hidden = !(temLic && s.licenca);
+  $("lic-erro").hidden = !(temLic && !s.licenca);
+  if (temLic && s.licenca) {
+    $("lic-produtos").textContent = ferramentas.map(i => PRODUTOS[i].nome).join(" e ");
     $("lic-numero").textContent = s.licenca.numero;
     $("lic-venc").textContent = String(s.licenca.vencimento).split("-").reverse().join("/");
     $("lic-chave").value = s.licenca.chave;
-    $("btn-simulador").href = (s.link_simulador || "simulador/") + "?chave=" + encodeURIComponent(s.licenca.chave);
+    const chave = "?chave=" + encodeURIComponent(s.licenca.chave);
+    const link = id => (s.acessos || []).find(a => a.produto === id)?.link || PRODUTOS[id].acesso;
+    $("btn-simulador").hidden = !itens.includes("simulador");
+    $("btn-simulador").href = link("simulador") + chave;
+    $("btn-calculadora").hidden = !itens.includes("calculadora");
+    $("btn-calculadora").href = link("calculadora") + chave;
   }
   $("aviso-email").hidden = !s.email_enviado;
 }
@@ -88,7 +97,7 @@ const entregaDemo = id => {
   return {
     status: "approved", oferta: id,
     downloads: o.itens.filter(i => PRODUTOS[i].tipo === "pdf").map(i => ({ produto: i, titulo: PRODUTOS[i].nome, url: "#" })),
-    licenca: o.itens.includes("simulador") ? { numero: "RC-261010-DEMO", vencimento: "2027-10-10", chave: "RC1.EXEMPLO-DE-CHAVE-GERADA-AUTOMATICAMENTE-APOS-O-PAGAMENTO" } : null,
+    licenca: o.itens.some(i => PRODUTOS[i].tipo === "licenca") ? { numero: "RC-261010-DEMO", vencimento: "2027-10-10", chave: "RC1.EXEMPLO-DE-CHAVE-GERADA-AUTOMATICAMENTE-APOS-O-PAGAMENTO" } : null,
   };
 };
 
@@ -243,7 +252,7 @@ const JANELA = `
         <label id="campo-cpf"><span id="rotulo-doc">CPF</span> <em>*</em><input name="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
         <p class="erro" id="pix-erro" role="alert"></p>
         <button class="btn" type="submit" id="btn-gerar">Gerar QR Code Pix</button>
-        <p class="aviso" id="aviso-pagamento">O CPF é exigido pelo Mercado Pago para emitir a cobrança Pix. A licença do simulador, quando incluída, sai no nome informado.</p>
+        <p class="aviso" id="aviso-pagamento">O CPF é exigido pelo Mercado Pago para emitir a cobrança Pix. A licença das ferramentas, quando incluída, sai no nome informado.</p>
         <p class="aviso" id="nota-credito" hidden>Comprou o Manual do Empregador nos últimos 30 dias? <a class="js-whats-credito" href="#">Fale com a equipe antes de pagar</a> para abater o valor do e-book.</p>
       </form>
     </div>
@@ -269,13 +278,14 @@ const JANELA = `
       <p class="resumo" id="ok-texto">Obrigado pela compra. Seu acesso já está liberado.</p>
       <div class="entregas" id="entregas"></div>
       <div class="licenca" id="bloco-licenca" hidden>
-        <p><b>Sua licença do Simulador Regime Certo</b><br>Nº <span id="lic-numero"></span>, válida até <span id="lic-venc"></span></p>
+        <p><b>Sua licença: <span id="lic-produtos">Simulador Regime Certo</span></b><br>Nº <span id="lic-numero"></span>, válida até <span id="lic-venc"></span></p>
         <textarea id="lic-chave" readonly aria-label="Chave de licença"></textarea>
         <div class="botoes">
           <button class="btn btn-contorno" type="button" id="btn-copiar-lic">Copiar chave</button>
           <a class="btn" id="btn-simulador" href="simulador/" target="_blank" rel="noopener">Abrir simulador</a>
+          <a class="btn" id="btn-calculadora" href="calculadora-advocacia/" target="_blank" rel="noopener" hidden>Abrir a calculadora</a>
         </div>
-        <p class="aviso" style="margin-top:10px">Guarde esta chave. Você vai precisar dela se acessar o simulador em outro navegador.</p>
+        <p class="aviso" style="margin-top:10px">Guarde esta chave. Você vai precisar dela se acessar a ferramenta em outro navegador.</p>
       </div>
       <p class="aviso" id="aviso-email" hidden>Também enviamos tudo para o seu e-mail. Confira a caixa de entrada e o spam.</p>
       <p class="aviso" id="aviso-links">Os links desta tela valem por 24 horas. Baixe e guarde os arquivos.</p>
@@ -305,7 +315,7 @@ const JANELA = `
   const AVISO_PIX_SERVICO = "O CPF ou CNPJ é exigido pelo Mercado Pago para emitir a cobrança Pix. Depois da confirmação, a equipe entra em contato pelo WhatsApp para agendar a primeira reunião.";
   let servico = false; // true quando a janela foi aberta por um pacote de consultoria
   const AVISO_PIX_ATUAL = () => servico ? AVISO_PIX_SERVICO : AVISO_PIX_PRODUTO;
-  const AVISO_MP = "Você será levado ao site do Mercado Pago para pagar. Depois do pagamento, volta para cá e recebe o acesso, que também vai para o seu e-mail. A licença do simulador, quando incluída, sai no nome informado.";
+  const AVISO_MP = "Você será levado ao site do Mercado Pago para pagar. Depois do pagamento, volta para cá e recebe o acesso, que também vai para o seu e-mail. A licença das ferramentas, quando incluída, sai no nome informado.";
   const AVISO_CARTAO_PRODUTO = "Você será levado à página segura do Mercado Pago para pagar com cartão de crédito. Os dados do cartão são digitados lá, não neste site. Depois da aprovação, volta para cá e recebe o acesso, que também vai para o seu e-mail.";
   const AVISO_CARTAO_SERVICO = "Você será levado à página segura do Mercado Pago para pagar com cartão de crédito em até 12x. Os dados do cartão são digitados lá, não neste site. Depois da aprovação, a equipe entra em contato pelo WhatsApp para agendar a primeira reunião.";
   // pagamento fora do site: modo checkout inteiro ou cartão escolhido na janela

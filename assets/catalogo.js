@@ -6,7 +6,8 @@
 // PRODUTOS: o que existe para entregar.
 //   tipo "pdf"     → o comprador recebe um link temporário para baixar o arquivo
 //                    guardado no Supabase (bucket "produtos", nome em `arquivo`).
-//   tipo "licenca" → o comprador recebe a chave de licença do simulador.
+//   tipo "licenca" → o comprador recebe uma chave de licença (campo `licenca` = código da
+//                    ferramenta gravado na chave; uma chave só vale para as ferramentas compradas).
 //
 // OFERTAS: o que se vende (um produto sozinho ou um combo).
 //   itens   → produtos entregues
@@ -38,6 +39,8 @@ export const PRODUTOS = {
   simulador: {
     nome: "Simulador Tributário Regime Certo",
     tipo: "licenca",
+    licenca: "rc",
+    acesso: "simulador/",
     pagina: "simulador-tributario.html",
   },
   advocacia: {
@@ -45,6 +48,14 @@ export const PRODUTOS = {
     tipo: "pdf",
     arquivo: "advocacia-empreendedora.pdf",
     pagina: "advocacia-empreendedora.html",
+  },
+  // Adicionada em 23/12/2026. Fica por último para não mudar os ids dos kits já existentes.
+  calculadora: {
+    nome: "Calculadora da Advocacia",
+    tipo: "licenca",
+    licenca: "adv",
+    acesso: "calculadora-advocacia/",
+    pagina: "calculadora-advocacia.html",
   },
 };
 
@@ -74,6 +85,13 @@ export const OFERTAS = {
     nome: "Advocacia Empreendedora",
     descricao: "E-book Advocacia Empreendedora (PDF)",
     itens: ["advocacia"],
+    preco: 47,
+    de: 97,
+  },
+  calculadora: {
+    nome: "Calculadora da Advocacia",
+    descricao: `Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (licença ${LICENCA_MESES} meses)`,
+    itens: ["calculadora"],
     preco: 47,
     de: 97,
   },

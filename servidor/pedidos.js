@@ -33,13 +33,13 @@ const CAMPOS_LIC = "select=licenca_numero,licenca_chave,licenca_vencimento,nome"
 const daLinha = l => ({ numero: l.licenca_numero, chave: l.licenca_chave, vencimento: l.licenca_vencimento, titular: l.nome });
 
 // Licença: se já foi emitida para este pagamento, reaproveita; senão emite e grava.
-async function obterLicenca(p) {
+async function obterLicenca(p, produtos) {
   const pid = String(p.id);
   if (supabaseAtivo()) {
     const existente = await buscarUm("pedidos", `pagamento_id=eq.${pid}&licenca_chave=not.is.null&${CAMPOS_LIC}`);
     if (existente) return daLinha(existente);
   }
-  const lic = await gerarLicenca({ nome: nomeDe(p), idPagamento: p.id, dataAprovacao: p.date_approved });
+  const lic = await gerarLicenca({ nome: nomeDe(p), idPagamento: p.id, dataAprovacao: p.date_approved, produtos });
   if (supabaseAtivo()) {
     // Grava só se ainda estiver vazio; se o webhook e a tela chegarem juntos, vale a primeira
     const gravadas = await atualizar("pedidos", `pagamento_id=eq.${pid}&licenca_chave=is.null`, {
@@ -85,10 +85,14 @@ export async function processarPagamento(p, site = "") {
     }
   }
 
-  if (itens.includes("simulador")) {
+  // Ferramentas com licença (simulador, calculadora): uma única chave libera todas as compradas
+  const ferramentas = itens.filter(id => PRODUTOS[id]?.tipo === "licenca");
+  if (ferramentas.length) {
     try {
-      resposta.licenca = await obterLicenca(p);
-      resposta.link_simulador = (ENV.URL_SITE || site || "").replace(/\/$/, "") + "/simulador/";
+      resposta.licenca = await obterLicenca(p, ferramentas.map(id => PRODUTOS[id].licenca));
+      const raiz = (ENV.URL_SITE || site || "").replace(/\/$/, "") + "/";
+      resposta.acessos = ferramentas.map(id => ({ produto: id, nome: PRODUTOS[id].nome, link: raiz + PRODUTOS[id].acesso }));
+      if (itens.includes("simulador")) resposta.link_simulador = raiz + "simulador/";
     } catch (e) {
       console.error("Falha ao gerar licença:", e.message);
       resposta.licenca_erro = true;
@@ -156,7 +160,7 @@ async function enviarEmailUmaVez(p, oferta, pdfs, resposta) {
     const o = OFERTAS[oferta];
     await enviarEntrega({
       para, idPagamento: pid, nome: nomeDe(p), oferta: o.nome, servico: o.servico ? o.detalhe : null,
-      downloads, licenca: resposta.licenca, linkSimulador: resposta.link_simulador, whatsapp: WHATSAPP,
+      downloads, licenca: resposta.licenca, acessos: resposta.acessos, whatsapp: WHATSAPP,
     });
     await avisarVenda(p, o, resposta);
     console.log(`[E-MAIL] entrega enviada | pagamento ${pid} | ${para}`);

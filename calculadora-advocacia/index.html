@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora da Advocacia | Instituto Felipe Lopes</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0809">
+<link rel="icon" type="image/png" href="../assets/img/favicon.png?v=20261015b">
+<link rel="preload" href="../assets/fontes/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/estilo.css">
+<script type="module" src="../assets/calculadora-advocacia.js"></script>
+<script type="module" src="../assets/calculadora-licenca.js"></script>
+</head>
+<body class="pagina-ferramenta">
+
+<header class="topo topo-ferramenta">
+  <div class="container">
+    <a class="marca" href="../index.html" aria-label="Instituto Felipe Lopes, página inicial">
+      <img src="../assets/img/logo-ifl-simbolo.png?v=20261015b" alt="" width="42" height="50">
+      <span><small>INSTITUTO</small><b>FELIPE LOPES</b></span>
+    </a>
+    <div class="licenca-info" id="licenca-info" hidden>
+      <span>Licença <b id="li-numero"></b>, <span id="li-titular"></span>, válida até <b id="li-venc"></b></span>
+      <button type="button" class="link-botao" id="li-sair">Trocar chave</button>
+    </div>
+    <button class="btn acao-topo" type="button" id="btn-imprimir">Imprimir relatório</button>
+  </div>
+</header>
+
+<main id="conteudo">
+<div class="relatorio-cabecalho" aria-hidden="true">
+  <img src="../assets/img/logo-ifl-original.png?v=20261015b" alt="" width="60" height="88">
+  <div><b>Instituto Felipe Lopes</b><br>Calculadora da Advocacia: autônomo com CNPJ técnico x sociedade unipessoal</div>
+  <div class="relatorio-meta"><span id="rel-titular"></span><br><span id="rel-data"></span></div>
+</div>
+<p class="relatorio-dados" id="rel-dados"></p>
+<section class="ferramenta" id="calculadora">
+  <div class="container">
+    <span class="sobretitulo">Autônomo com CNPJ técnico x sociedade unipessoal</span>
+    <h1 class="titulo-ferramenta">Calculadora da <span class="v">Advocacia</span></h1>
+    <p class="intro">Informe a média mensal do seu escritório. Os valores são estimativas para comparação e consideram um único advogado, sem empregados.</p>
+
+    <div class="calc">
+      <form class="calc-form" id="calc-form" novalidate>
+        <label>Advogado ou escritório (para o relatório)
+          <input name="titular" autocomplete="name" placeholder="Ex.: Dra. Ana Souza">
+        </label>
+        <fieldset class="calc-ano">
+          <legend>Ano da simulação</legend>
+          <label><input type="radio" name="ano" value="2026"> 2026 (regras atuais)</label>
+          <label><input type="radio" name="ano" value="2027" checked> 2027 (com CBS e IBS)</label>
+        </fieldset>
+        <label>Honorários recebidos por mês (R$)
+          <input name="honorarios" inputmode="decimal" value="15.000,00">
+          <small>Média mensal, sem a sucumbência que você queira separar.</small>
+        </label>
+        <label>Despesas do escritório por mês (R$)
+          <input name="despesas" inputmode="decimal" value="2.000,00">
+          <small>Aluguel, sistemas, telefone, materiais. No autônomo, entram no livro-caixa.</small>
+        </label>
+        <label>Dessas despesas, quanto tem nota de empresa do regime regular (R$)
+          <input name="despesasCredito" inputmode="decimal" value="1.000,00">
+          <small>Em 2027, geram crédito de CBS e IBS para o autônomo e no Lucro Presumido.</small>
+        </label>
+        <label>ISS do autônomo por mês (R$)
+          <input name="issAutonomo" inputmode="decimal" value="0,00">
+          <small>Consulte o valor fixo do seu município e divida por 12 se for anual.</small>
+        </label>
+        <div class="calc-grupo">
+          <p class="calc-sub">Sociedade unipessoal</p>
+          <label>Pró-labore mensal do titular (R$)
+            <input name="prolabore" inputmode="decimal" value="1.621,00">
+            <small>Padrão: um salário mínimo de 2026.</small>
+          </label>
+          <label>Custo de manter a sociedade por mês (R$)
+            <input name="custoSociedade" inputmode="decimal" value="500,00">
+            <small>Contador, taxas e anuidade da sociedade na OAB.</small>
+          </label>
+          <label>ISS no Lucro Presumido
+            <select name="issModo">
+              <option value="percentual">Percentual sobre os honorários</option>
+              <option value="fixo">Valor fixo (sociedade uniprofissional)</option>
+            </select>
+          </label>
+          <label id="campo-iss-perc">Alíquota do ISS (%)
+            <input name="issPercentual" inputmode="decimal" value="5,00">
+          </label>
+          <label id="campo-iss-fixo" hidden>ISS fixo por mês (R$)
+            <input name="issFixo" inputmode="decimal" value="0,00">
+          </label>
+        </div>
+      </form>
+
+      <div class="calc-resultado" aria-live="polite">
+        <div class="calc-cards" id="calc-cards"></div>
+        <p class="calc-veredito" id="calc-veredito"></p>
+        <div class="calc-alertas" id="calc-alertas"></div>
+      </div>
+    </div>
+    <h3 class="titulo-calc calc-detalhe">Detalhe mês a mês</h3>
+    <div class="tabela-rolagem">
+      <table class="tabela calc-tabela" id="calc-tabela"></table>
+    </div>
+  </div>
+</section>
+
+<section class="ferramenta-notas">
+  <div class="container">
+    <h2 class="titulo-calc">Premissas</h2>
+    <ul class="premissas-lista">
+      <li>Imposto de Renda pela tabela mensal de 2026, com a redução da Lei 15.270/2025 e o desconto simplificado quando for maior. INSS com salário mínimo de R$ 1.621,00 e teto de R$ 8.475,55.</li>
+      <li>Em 2027, CBS de referência de 10,5% (cobrada a 10,4%) e IBS de 0,1%, com a redução de 30% da advocacia: 7,35% sobre os honorários, menos os créditos das despesas com nota de empresa do regime regular. A cobrança começa em 1º de março de 2027.</li>
+      <li>Simples Nacional pelo Anexo IV, com ISS no DAS e contribuição patronal de 20% sobre o pró-labore paga à parte. Lucro Presumido com presunção de 32% (35,2% na receita anual acima de R$ 5 milhões), IRPJ, adicional, CSLL e ISS informado.</li>
+      <li>Lucros distribuídos ao titular: retenção de 10% acima de R$ 50 mil por mês tratada como antecipação do imposto mínimo anual (Lei 15.270/2025), com redutor de 34% no Lucro Presumido. No Simples, a retenção é discutida na Justiça.</li>
+      <li>Estimativa para comparação, para um único advogado sem empregados. Não substitui a análise de contador ou advogado tributarista.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<div class="gate" id="gate" hidden>
+  <div class="gate-caixa" role="dialog" aria-modal="true" aria-labelledby="gate-titulo">
+    <img src="../assets/img/logo-ifl-simbolo.png?v=20261015b" alt="" width="42" height="50">
+    <h2 id="gate-titulo">Ative sua licença</h2>
+    <p>Cole a chave de licença que você recebeu na tela de confirmação da compra e no e-mail.</p>
+    <label>Chave de licença<textarea id="gate-chave" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="RC1.…"></textarea></label>
+    <label class="gate-termos"><input type="checkbox" id="gate-aceite"> Li e aceito os <a href="../termos.html" target="_blank" rel="noopener">termos de uso</a>. Os resultados são estimativas e não substituem a análise de um profissional.</label>
+    <p class="gate-erro" id="gate-erro" role="alert"></p>
+    <button class="btn" type="button" id="gate-ativar">Ativar</button>
+    <p class="aviso">Ainda não tem licença? <a href="../calculadora-advocacia.html">Conheça a Calculadora da Advocacia</a>.</p>
+  </div>
+</div>
+</body>
+</html>
