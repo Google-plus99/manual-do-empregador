@@ -1,10 +1,10 @@
 // assets/calculadora-advocacia.js
 // Calculadora da Advocacia: autônomo com CNPJ técnico x sociedade unipessoal
 // (Simples Nacional, Anexo IV, e Lucro Presumido). Valores mensais, um único advogado.
-// Parâmetros de 2026; CBS e IBS de 2027 com a alíquota aprovada pelo Senado.
+// Regras de 2027: salário mínimo de 2027, tabela do IR e teto do INSS vigentes (atualizar o teto em janeiro); CBS e IBS com a alíquota aprovada pelo Senado.
 
 export const P = {
-  salarioMinimo: 1621.00,
+  salarioMinimo: 1743.00, // 2027, anunciado pelo governo em dez/2026
   tetoINSS: 8475.55,
   // Tabela progressiva mensal do IRPF (vigente em 2026)
   tabelaIR: [
@@ -168,7 +168,7 @@ const num = s => {
 function ler(form) {
   const f = new FormData(form);
   return {
-    ano: Number(f.get('ano')), honorarios: num(f.get('honorarios')), despesas: num(f.get('despesas')),
+    ano: 2027, honorarios: num(f.get('honorarios')), despesas: num(f.get('despesas')),
     despesasCredito: num(f.get('despesasCredito')), issAutonomo: num(f.get('issAutonomo')),
     prolabore: num(f.get('prolabore')), custoSociedade: num(f.get('custoSociedade')),
     issModo: f.get('issModo'), issPercentual: num(f.get('issPercentual')), issFixo: num(f.get('issFixo')),
@@ -218,7 +218,6 @@ function render(form) {
 // Ponto de informação (i) em cada campo, como no simulador
 const DICAS = {
   titular: 'Nome que aparece no cabeçalho do relatório impresso. Os dados ficam só no seu navegador.',
-  ano: '2026: regras atuais, sem CBS e IBS efetivos; no Lucro Presumido entram PIS e Cofins. 2027: entra a CBS, que substitui PIS e Cofins, e o IBS em teste. A cobrança começa em 1º de março de 2027.',
   honorarios: 'Média do que o escritório recebe por mês, somando honorários contratuais e de êxito. Se a receita varia, some os últimos 12 meses e divida por 12. No autônomo é o que entra no CPF; na sociedade, a receita bruta.',
   despesas: 'Gastos mensais da atividade: aluguel, condomínio, sistemas, internet, telefone, material e anuidade da OAB. No autônomo, são deduzidas no livro-caixa do carnê-leão; na sociedade, reduzem o lucro a distribuir. Não inclua tributos.',
   despesasCredito: 'Parte das despesas paga com nota fiscal a empresas do regime regular de CBS e IBS (Lucro Presumido ou Real), como aluguel de imóvel de empresa, softwares e equipamentos. Em 2027, o imposto embutido nelas vira crédito para o autônomo e para a sociedade no Lucro Presumido. Compras de pessoas físicas e de empresas do Simples geram pouco ou nenhum crédito.',

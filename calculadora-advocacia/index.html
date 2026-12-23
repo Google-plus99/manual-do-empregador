@@ -39,18 +39,44 @@
   <div class="container">
     <span class="sobretitulo">Autônomo com CNPJ técnico x sociedade unipessoal</span>
     <h1 class="titulo-ferramenta">Calculadora da <span class="v">Advocacia</span></h1>
-    <p class="intro">Informe a média mensal do seu escritório. Os valores são estimativas para comparação e consideram um único advogado, sem empregados.</p>
+    <p class="intro">Simulação com as regras de 2027, quando entram a CBS e o IBS e o CNPJ técnico passa a ser obrigatório. Informe a média mensal do seu escritório. Os valores são estimativas para comparação e consideram um único advogado, sem empregados.</p>
+
+    <div class="quadros-calc">
+      <article class="quadro-calc">
+        <span class="quadro-num">1</span>
+        <h2>O que é o CNPJ técnico</h2>
+        <p>É a inscrição no CNPJ do advogado que recebe honorários no próprio CPF, sem sociedade. Com a Reforma Tributária, ele passa a ser contribuinte da CBS e do IBS (LC 214/2025, arts. 21 e 59; Decreto 12.955/2026, art. 105) e o cadastro é obrigatório a partir de 1º de março de 2027.</p>
+        <p>Não vira empresa: o Imposto de Renda continua no carnê-leão, pela tabela progressiva, e o INSS segue como contribuinte individual. A inscrição é gratuita, no portal da Receita, com conta gov.br prata ou ouro.</p>
+      </article>
+      <article class="quadro-calc">
+        <span class="quadro-num">2</span>
+        <h2>Sociedade unipessoal</h2>
+        <p>É a sociedade de advocacia com um único advogado (Lei 13.247/2016, que alterou o art. 15 do Estatuto da OAB). É registrada na seccional da OAB, não na Junta Comercial, e o nome traz o do titular seguido de "Sociedade Individual de Advocacia".</p>
+        <p>Tem CNPJ próprio, paga o titular por pró-labore e distribui o restante como lucros. O titular responde pelos danos causados aos clientes (art. 17 do Estatuto).</p>
+      </article>
+      <article class="quadro-calc">
+        <span class="quadro-num">3</span>
+        <h2>Sociedade com vários sócios</h2>
+        <p>Dois ou mais advogados formam uma sociedade simples de advocacia, também registrada na OAB, com contrato social que define a participação de cada sócio e a divisão dos lucros. Os regimes tributários são os mesmos da unipessoal.</p>
+        <p>Cada sócio recebe o próprio pró-labore e a sua parte dos lucros, e o imposto mínimo anual (IRPFM) é calculado para cada um. Esta calculadora considera um único titular; com mais sócios, a receita total muda a faixa do Simples, por isso o resultado serve como referência.</p>
+      </article>
+      <article class="quadro-calc">
+        <span class="quadro-num">4</span>
+        <h2>Regimes que a sociedade pode adotar</h2>
+        <ul>
+          <li><b>Simples Nacional:</b> advocacia no Anexo IV, guia única (DAS) com alíquota que sobe com a receita dos últimos 12 meses; o INSS patronal de 20% sobre o pró-labore é pago à parte. Limite de R$ 4,8 milhões por ano.</li>
+          <li><b>Lucro Presumido:</b> IRPJ e CSLL sobre 32% da receita, mais CBS e IBS (que substituem PIS e Cofins em 2027) e ISS, que pode ser fixo por profissional se o município reconhecer a sociedade uniprofissional.</li>
+          <li><b>Lucro Real:</b> IRPJ e CSLL sobre o lucro contábil efetivo. Raro em escritórios pequenos pelo custo da contabilidade; não entra nesta comparação.</li>
+        </ul>
+      </article>
+    </div>
 
     <div class="calc">
       <form class="calc-form" id="calc-form" novalidate>
         <label>Advogado ou escritório (para o relatório)
           <input name="titular" autocomplete="name" placeholder="Ex.: Dra. Ana Souza">
         </label>
-        <fieldset class="calc-ano">
-          <legend>Ano da simulação</legend>
-          <label><input type="radio" name="ano" value="2026"> 2026 (regras atuais)</label>
-          <label><input type="radio" name="ano" value="2027" checked> 2027 (com CBS e IBS)</label>
-        </fieldset>
+        <input type="hidden" name="ano" value="2027">
         <label>Honorários recebidos por mês (R$)
           <input name="honorarios" inputmode="decimal" value="15.000,00">
           <small>Média mensal, sem a sucumbência que você queira separar.</small>
@@ -70,8 +96,8 @@
         <div class="calc-grupo">
           <p class="calc-sub">Sociedade unipessoal</p>
           <label>Pró-labore mensal do titular (R$)
-            <input name="prolabore" inputmode="decimal" value="1.621,00">
-            <small>Padrão: um salário mínimo de 2026.</small>
+            <input name="prolabore" inputmode="decimal" value="1.743,00">
+            <small>Padrão: um salário mínimo de 2027 (R$ 1.743,00).</small>
           </label>
           <label>Custo de manter a sociedade por mês (R$)
             <input name="custoSociedade" inputmode="decimal" value="500,00">
@@ -109,7 +135,7 @@
   <div class="container">
     <h2 class="titulo-calc">Premissas</h2>
     <ul class="premissas-lista">
-      <li>Imposto de Renda pela tabela mensal de 2026, com a redução da Lei 15.270/2025 e o desconto simplificado quando for maior. INSS com salário mínimo de R$ 1.621,00 e teto de R$ 8.475,55.</li>
+      <li>Regras de 2027. Imposto de Renda pela tabela mensal vigente, com a redução da Lei 15.270/2025 e o desconto simplificado quando for maior. INSS com o salário mínimo de 2027 (R$ 1.743,00, valor anunciado pelo governo) e o teto de 2026 (R$ 8.475,55) até a divulgação do novo teto em janeiro.</li>
       <li>Em 2027, CBS de referência de 10,5% (cobrada a 10,4%) e IBS de 0,1%, com a redução de 30% da advocacia: 7,35% sobre os honorários, menos os créditos das despesas com nota de empresa do regime regular. A cobrança começa em 1º de março de 2027.</li>
       <li>Simples Nacional pelo Anexo IV, com ISS no DAS e contribuição patronal de 20% sobre o pró-labore paga à parte. Lucro Presumido com presunção de 32% (35,2% na receita anual acima de R$ 5 milhões), IRPJ, adicional, CSLL e ISS informado.</li>
       <li>Lucros distribuídos ao titular: retenção de 10% acima de R$ 50 mil por mês tratada como antecipação do imposto mínimo anual (Lei 15.270/2025), com redutor de 34% no Lucro Presumido. No Simples, a retenção é discutida na Justiça.</li>

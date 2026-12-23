@@ -582,7 +582,7 @@ section.ferramenta{padding:48px 0 64px}
 .gate-termos input{width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--dourado)}
 .gate-erro{color:#f0a3a3!important;font-size:.88rem;min-height:1.2em}
 .banner-teste{background:var(--dourado);color:#1a1208;text-align:center;font-weight:700;font-size:.82rem;letter-spacing:.06em;padding:8px 16px}
-@media(max-width:760px){.licenca-info{display:none!important}.topo-ferramenta .acao-topo{margin-left:auto;padding:0 16px;font-size:.72rem}}
+@media(max-width:760px){.licenca-info{display:none!important}.topo-ferramenta .acao-topo{margin-left:auto;padding:0 10px;font-size:.64rem;letter-spacing:.06em;white-space:nowrap;flex-shrink:0}.topo-ferramenta .marca span{font-size:.85em}.pagina-ferramenta .topo-ferramenta .container{gap:10px}}
 
 /* relatório impresso: fundo branco, só o resultado */
 @media print{
@@ -633,3 +633,12 @@ section.ferramenta{padding:48px 0 64px}
 #dica{position:fixed;z-index:300;max-width:300px;background:#f4efe6;color:#1d1d1d;font-size:.82rem;line-height:1.45;padding:10px 12px;border-left:3px solid var(--dourado);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .12s}
 #dica.on{opacity:1}
 @media print{#dica,.calc-form .info{display:none!important}}
+/* quadros explicativos na calculadora */
+.quadros-calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0 28px}
+.quadro-calc{position:relative;background:#1b0f10;border:1px solid rgba(201,162,77,.35);border-top:3px solid var(--dourado);padding:22px 22px 18px}
+.quadro-calc h2{font-family:Anton,sans-serif;text-transform:uppercase;font-weight:400;font-size:1.25rem;letter-spacing:.02em;margin:0 0 10px;padding-right:36px}
+.quadro-calc p,.quadro-calc li{font-size:.9rem;line-height:1.55;text-align:justify;margin:0 0 8px}
+.quadro-calc ul{margin:0;padding-left:18px}
+.quadro-num{position:absolute;top:16px;right:18px;font-family:Anton,sans-serif;font-size:1.6rem;color:var(--dourado);opacity:.7}
+@media (max-width:760px){.quadros-calc{grid-template-columns:1fr}}
+@media print{.quadros-calc{display:none!important}}
