@@ -52,12 +52,19 @@
       <article class="quadro-calc">
         <span class="quadro-num">2</span>
         <h2>Sociedade unipessoal</h2>
-        <p>É a sociedade de advocacia com um único advogado (Lei 13.247/2016, que alterou o art. 15 do Estatuto da OAB). É registrada na seccional da OAB, não na Junta Comercial, e o nome traz o do titular seguido de "Sociedade Individual de Advocacia".</p>
-        <p>Tem CNPJ próprio, paga o titular por pró-labore e distribui o restante como lucros. O titular responde pelos danos causados aos clientes (art. 17 do Estatuto).</p>
+        <p>É a sociedade de advocacia formada por <b>um único advogado</b>, o titular, sem sócios. Existe desde a Lei 13.247/2016, que alterou o art. 15 do Estatuto da OAB, e permite ao advogado que trabalha sozinho ter uma pessoa jurídica própria, com os mesmos regimes tributários das sociedades com vários sócios.</p>
+        <ul>
+          <li><b>Registro:</b> o ato constitutivo é registrado no Conselho Seccional da OAB, não na Junta Comercial. Depois do registro, a sociedade obtém o CNPJ e a inscrição no município.</li>
+          <li><b>Nome:</b> obrigatoriamente o nome do titular, completo ou em parte, seguido de "Sociedade Individual de Advocacia" (art. 16, § 4º, do Estatuto).</li>
+          <li><b>Limite:</b> o advogado não pode ter mais de uma sociedade unipessoal nem ser, ao mesmo tempo, sócio de outra sociedade de advogados na mesma seccional (art. 15, § 4º).</li>
+          <li><b>Como o titular recebe:</b> pró-labore mensal, com INSS e Imposto de Renda pela tabela, e o restante do lucro como distribuição de lucros. A partir de 2026, lucros acima de R$ 50 mil por mês têm retenção de 10% e entram no imposto mínimo anual (Lei 15.270/2025).</li>
+          <li><b>Responsabilidade:</b> o titular continua respondendo pessoalmente, de forma subsidiária e ilimitada, pelos danos causados aos clientes no exercício da advocacia (art. 17 do Estatuto). A sociedade não protege o patrimônio pessoal nesses casos.</li>
+          <li><b>Custos próprios:</b> contador, anuidade da sociedade na OAB, taxas municipais e certificado digital, que o autônomo não tem.</li>
+        </ul>
       </article>
       <article class="quadro-calc">
         <span class="quadro-num">3</span>
-        <h2>Sociedade com vários sócios</h2>
+        <h2>Sociedade com vários sócios (pluripessoal)</h2>
         <p>Dois ou mais advogados formam uma sociedade simples de advocacia, também registrada na OAB, com contrato social que define a participação de cada sócio e a divisão dos lucros. Os regimes tributários são os mesmos da unipessoal.</p>
         <p>Cada sócio recebe o próprio pró-labore e a sua parte dos lucros, e o imposto mínimo anual (IRPFM) é calculado para cada um. Esta calculadora considera um único titular; com mais sócios, a receita total muda a faixa do Simples, por isso o resultado serve como referência.</p>
       </article>
@@ -74,7 +81,7 @@
 
     <div class="calc">
       <form class="calc-form" id="calc-form" novalidate>
-        <label>Advogado ou escritório (para o relatório)
+        <label>Nome do escritório ou advogado
           <input name="titular" autocomplete="name" placeholder="Ex.: Dra. Ana Souza">
         </label>
         <input type="hidden" name="ano" value="2027">
@@ -90,12 +97,13 @@
           <input name="despesasCredito" inputmode="decimal" value="1.000,00">
           <small>Em 2027, geram crédito de CBS e IBS para o autônomo e no Lucro Presumido.</small>
         </label>
-        <label>ISS do autônomo por mês (R$)
-          <input name="issAutonomo" inputmode="decimal" value="0,00">
-          <small>Consulte o valor fixo do seu município e divida por 12 se for anual.</small>
+        <label>Alíquota do ISS do autônomo (%)
+          <input name="issAutonomo" inputmode="decimal" value="5,00">
+          <small>Percentual sobre os honorários. Cada município tem a sua alíquota, de 2% a 5%.</small>
         </label>
-        <div class="calc-grupo">
+        <div class="calc-grupo calc-grupo-sociedade">
           <p class="calc-sub">Sociedade unipessoal</p>
+          <p class="calc-aviso-grupo"><b>Só para sociedade unipessoal, com um único advogado.</b> Preencha estes campos apenas se você tem ou pretende abrir uma sociedade unipessoal. Se o escritório tem dois ou mais sócios, ele é uma sociedade pluripessoal, que esta calculadora não simula: o resultado serviria só como referência (veja o quadro 3). Sem preencher, usamos os valores padrão.</p>
           <label>Pró-labore mensal do titular (R$)
             <input name="prolabore" inputmode="decimal" value="1.743,00">
             <small>Padrão: um salário mínimo de 2027 (R$ 1.743,00).</small>

@@ -90,7 +90,7 @@ function relatorio() {
   if (f && $("rel-dados")) {
     const v = n => f.elements[n]?.value || "";
     const iss = v("issModo") === "fixo" ? `ISS fixo da sociedade R$ ${v("issFixo")}` : `ISS da sociedade ${v("issPercentual")}%`;
-    $("rel-dados").textContent = `Dados informados: regras de 2027; honorários R$ ${v("honorarios")} por mês; despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo R$ ${v("issAutonomo")}; pró-labore R$ ${v("prolabore")}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}.`;
+    $("rel-dados").textContent = `Dados informados: regras de 2027; honorários R$ ${v("honorarios")} por mês; despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo ${v("issAutonomo")}%; pró-labore R$ ${v("prolabore")}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}.`;
   }
 }
 

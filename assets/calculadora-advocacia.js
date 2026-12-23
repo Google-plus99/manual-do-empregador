@@ -109,7 +109,8 @@ export function calcular(e, anoPedido) {
   // ---------- 1) Autônomo com CNPJ técnico ----------
   {
     const inss = H > 0 ? Math.min(H, P.tetoINSS) * P.inssAutonomo : 0;
-    const iss = Math.max(0, e.issAutonomo) * fatorIss;
+    const issCheio = H * Math.max(0, e.issAutonomo) / 100;
+    const iss = issCheio * fatorIss;
     const rend = Math.max(0, H - D - ivaLiq);
     const deducoes = inss + iss;
     const ir = irMensal(rend, deducoes);
@@ -117,7 +118,7 @@ export function calcular(e, anoPedido) {
     const itens = [
       ['CBS e IBS', ivaLiq, memoIva],
       ['INSS do autônomo (contribuinte individual)', inss, `20% de ${brl(Math.min(H, P.tetoINSS))} (honorários limitados ao teto de ${brl(P.tetoINSS)})`],
-      ['ISS', iss, fatorIss === 1 ? 'Valor informado' : fatorIss === 0 ? 'ISS extinto em 2033' : `Valor informado × ${pct0(fatorIss)} (redução da transição)`],
+      ['ISS', iss, `${pct2(Math.max(0, e.issAutonomo) / 100)} sobre ${brl(H)}` + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`)],
       ['IR (carnê-leão)', ir, `Tabela progressiva sobre ${brl(Math.max(0, rend - Math.max(deducoes, P.descontoSimplificado)))}, com a redução da Lei 15.270/2025`],
     ];
     if (irpfm > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', irpfm, `Renda anual de ${brl(rend * 12)}, menos o IR já pago no ano, dividido por 12`]);
@@ -393,8 +394,8 @@ export function montarPlanilha(ExcelJS, d, titular) {
   let ws = nova('Resumo', [44, 24, 24, 24]);
   titulo(ws, 'Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (2027)', 4);
   grupo(ws, 'Dados informados (valores mensais)', 4);
-  [['Honorários', e.honorarios], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['ISS do autônomo', e.issAutonomo], ['Pró-labore do titular', e.prolabore], ['Custo de manter a sociedade', e.custoSociedade]]
-    .forEach(([a, v]) => { const r = ws.addRow([a, v]); r.getCell(2).numFmt = moeda; });
+  [['Honorários', e.honorarios], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['Alíquota do ISS do autônomo (%)', e.issAutonomo], ['Pró-labore do titular', e.prolabore], ['Custo de manter a sociedade', e.custoSociedade]]
+    .forEach(([a, v]) => { const r = ws.addRow([a, v]); r.getCell(2).numFmt = a.includes('(%)') ? '0.00' : moeda; });
   ws.addRow(['ISS no Lucro Presumido', e.issModo === 'fixo' ? `Valor fixo de ${brl(e.issFixo)} por mês` : `${e.issPercentual.toLocaleString('pt-BR')}% sobre os honorários`]);
   ws.addRow([]);
   cab(ws, ['Resultado por mês', ...regs.map(x => x.nome)]);
@@ -474,13 +475,13 @@ async function baixarExcel(btn) {
 
 // Ponto de informação (i) em cada campo, como no simulador
 const DICAS = {
-  titular: 'Nome que aparece no cabeçalho do relatório impresso. Os dados ficam só no seu navegador.',
+  titular: 'Nome do escritório ou do advogado, que aparece no cabeçalho do relatório em PDF e na planilha. Os dados ficam só no seu navegador.',
   honorarios: 'Média do que o escritório recebe por mês, somando honorários contratuais e de êxito. Se a receita varia, some os últimos 12 meses e divida por 12. No autônomo é o que entra no CPF; na sociedade, a receita bruta.',
   despesas: 'Gastos mensais da atividade: aluguel, condomínio, sistemas, internet, telefone, material e anuidade da OAB. No autônomo, são deduzidas no livro-caixa do carnê-leão; na sociedade, reduzem o lucro a distribuir. Não inclua tributos.',
   despesasCredito: 'Parte das despesas paga com nota fiscal a empresas do regime regular de CBS e IBS (Lucro Presumido ou Real), como aluguel de imóvel de empresa, softwares e equipamentos. Em 2027, o imposto embutido nelas vira crédito para o autônomo e para a sociedade no Lucro Presumido. Compras de pessoas físicas e de empresas do Simples geram pouco ou nenhum crédito.',
-  issAutonomo: 'ISS que o advogado autônomo paga ao município. Na maioria das cidades é um valor fixo por ano: divida por 12. Consulte o site ou o carnê da prefeitura.',
-  prolabore: 'Retirada mensal do titular como remuneração pelo trabalho. Paga INSS (11% do titular e 20% da sociedade) e Imposto de Renda pela tabela. Deve ser de pelo menos um salário mínimo. O restante do lucro é distribuído como lucros.',
-  custoSociedade: 'Custos que só existem com a sociedade: contador, anuidade da sociedade na OAB, taxas e certificado digital. Entram nos dois cenários de sociedade.',
+  issAutonomo: 'Percentual do ISS que o município cobra sobre os honorários do advogado autônomo. Cada município tem a sua alíquota, entre 2% e 5%: consulte o site da prefeitura ou o contador. Se a sua cidade cobra um valor fixo por ano, divida esse valor por 12 e pelos honorários do mês e multiplique por 100 para chegar ao percentual.',
+  prolabore: 'Só para sociedade unipessoal. Retirada mensal do titular como remuneração pelo trabalho. Paga INSS (11% do titular e 20% da sociedade) e Imposto de Renda pela tabela. Deve ser de pelo menos um salário mínimo. O restante do lucro é distribuído como lucros.',
+  custoSociedade: 'Só para sociedade unipessoal. Custos que só existem com a sociedade: contador, anuidade da sociedade na OAB, taxas e certificado digital. Entram nos dois cenários de sociedade.',
   issModo: 'No Lucro Presumido, a sociedade paga ISS fixo por profissional se o município a reconhecer como sociedade uniprofissional (Decreto-Lei 406/1968, art. 9º). Se não reconhecer, paga um percentual sobre os honorários. No Simples, o ISS já está dentro do DAS.',
   issPercentual: 'Alíquota do ISS do seu município para serviços de advocacia, entre 2% e 5%.',
   issFixo: 'Valor mensal do ISS fixo cobrado da sociedade, por profissional. Se o município cobra por ano, divida por 12.',

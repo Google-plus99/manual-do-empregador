@@ -683,3 +683,7 @@ section.ferramenta{padding:48px 0 64px}
 }
 @media print{.pagina-ferramenta .calc-grafico polyline[stroke="#e8e0d0"]{stroke:#666!important}.pagina-ferramenta .calc-grafico circle[fill="#e8e0d0"]{fill:#666!important}.pagina-ferramenta .calc-grafico .legenda i[style*="e8e0d0"]{background:#666!important}}
 .calc-projecao td.fase,.calc-projecao th:nth-child(2){text-align:left!important;white-space:normal!important}
+.calc-grupo-sociedade{border:1px solid var(--dourado);border-top-width:3px;padding:16px;background:rgba(201,162,77,.06)}
+.calc-aviso-grupo{margin:0;font-size:.86rem;line-height:1.5;background:rgba(201,162,77,.12);border-left:3px solid var(--dourado);padding:10px 12px}
+.calc-aviso-grupo b{color:var(--dourado)}
+@media print{.calc-aviso-grupo{display:none!important}}
