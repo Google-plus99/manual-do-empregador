@@ -39,7 +39,7 @@
   <div class="container">
     <span class="sobretitulo">Autônomo com CNPJ técnico x sociedade unipessoal</span>
     <h1 class="titulo-ferramenta">Calculadora da <span class="v">Advocacia</span></h1>
-    <p class="intro">Simulação com as regras de 2027, quando entram a CBS e o IBS e o CNPJ técnico passa a ser obrigatório. Informe a média mensal do seu escritório. Os valores são estimativas para comparação e consideram um único advogado, sem empregados.</p>
+    <p class="intro">Simulação com as regras de 2027, quando entram a CBS e o IBS e o CNPJ técnico passa a ser obrigatório. Informe a média mensal do seu escritório. Os valores são estimativas para comparação, para escritórios de um a cinco advogados sócios, sem empregados.</p>
 
     <div class="quadros-calc">
       <article class="quadro-calc">
@@ -66,7 +66,7 @@
         <span class="quadro-num">3</span>
         <h2>Sociedade com vários sócios (pluripessoal)</h2>
         <p>Dois ou mais advogados formam uma sociedade simples de advocacia, também registrada na OAB, com contrato social que define a participação de cada sócio e a divisão dos lucros. Os regimes tributários são os mesmos da unipessoal.</p>
-        <p>Cada sócio recebe o próprio pró-labore e a sua parte dos lucros, e o imposto mínimo anual (IRPFM) é calculado para cada um. Esta calculadora considera um único titular; com mais sócios, a receita total muda a faixa do Simples, por isso o resultado serve como referência.</p>
+        <p>Cada sócio recebe o próprio pró-labore e a sua parte dos lucros, e o imposto mínimo anual (IRPFM) é calculado para cada um. Na calculadora, escolha "Com vários sócios" no bloco da sociedade para simular até 5 sócios, com a participação e o pró-labore de cada um.</p>
       </article>
       <article class="quadro-calc">
         <span class="quadro-num">4</span>
@@ -102,12 +102,57 @@
           <small>Percentual sobre os honorários. Cada município tem a sua alíquota, de 2% a 5%.</small>
         </label>
         <div class="calc-grupo calc-grupo-sociedade">
-          <p class="calc-sub">Sociedade unipessoal</p>
-          <p class="calc-aviso-grupo"><b>Só para sociedade unipessoal, com um único advogado.</b> Preencha estes campos apenas se você tem ou pretende abrir uma sociedade unipessoal. Se o escritório tem dois ou mais sócios, ele é uma sociedade pluripessoal, que esta calculadora não simula: o resultado serviria só como referência (veja o quadro 3). Sem preencher, usamos os valores padrão.</p>
-          <label>Pró-labore mensal do titular (R$)
+          <p class="calc-sub">Sociedade de advocacia</p>
+          <fieldset class="calc-tipo">
+            <legend>Tipo de sociedade</legend>
+            <label><input type="radio" name="tipoSociedade" value="unipessoal" checked> Unipessoal (um único advogado)</label>
+            <label><input type="radio" name="tipoSociedade" value="pluripessoal"> Com vários sócios (pluripessoal)</label>
+          </fieldset>
+          <p class="calc-aviso-grupo" id="aviso-uni"><b>Sociedade unipessoal:</b> um único advogado titular. Informe o pró-labore do titular; o restante do lucro é distribuído a ele.</p>
+          <p class="calc-aviso-grupo" id="aviso-pluri" hidden><b>Sociedade com vários sócios:</b> a calculadora aceita <b>até 5 sócios</b>. Os honorários e as despesas acima são do escritório inteiro. Informe a participação de cada sócio nos lucros (a soma deve dar 100%) e o pró-labore de cada um.</p>
+          <label id="campo-prolabore">Pró-labore mensal do titular (R$)
             <input name="prolabore" inputmode="decimal" value="1.743,00">
             <small>Padrão: um salário mínimo de 2027 (R$ 1.743,00).</small>
           </label>
+          <div class="socios" id="campo-socios" hidden>
+            <label>Número de sócios (até 5)
+              <select name="nSocios">
+                <option value="2" selected>2 sócios</option><option value="3">3 sócios</option><option value="4">4 sócios</option><option value="5">5 sócios</option>
+              </select>
+              <small>Máximo de 5 sócios nesta calculadora.</small>
+            </label>
+            <div class="socio-linha" data-socio="1">
+              <p class="socio-titulo">Sócio 1</p>
+              <label class="socio-nome">Nome (opcional)<input name="socioNome1" placeholder="Sócio 1" autocomplete="off"></label>
+              <label>Participação nos lucros (%)<input name="socioPart1" inputmode="decimal" value="50,00"></label>
+              <label>Pró-labore mensal (R$)<input name="socioPL1" inputmode="decimal" value="1.743,00"></label>
+            </div>
+            <div class="socio-linha" data-socio="2">
+              <p class="socio-titulo">Sócio 2</p>
+              <label class="socio-nome">Nome (opcional)<input name="socioNome2" placeholder="Sócio 2" autocomplete="off"></label>
+              <label>Participação nos lucros (%)<input name="socioPart2" inputmode="decimal" value="50,00"></label>
+              <label>Pró-labore mensal (R$)<input name="socioPL2" inputmode="decimal" value="1.743,00"></label>
+            </div>
+            <div class="socio-linha" data-socio="3" hidden>
+              <p class="socio-titulo">Sócio 3</p>
+              <label class="socio-nome">Nome (opcional)<input name="socioNome3" placeholder="Sócio 3" autocomplete="off"></label>
+              <label>Participação nos lucros (%)<input name="socioPart3" inputmode="decimal" value="0,00"></label>
+              <label>Pró-labore mensal (R$)<input name="socioPL3" inputmode="decimal" value="1.743,00"></label>
+            </div>
+            <div class="socio-linha" data-socio="4" hidden>
+              <p class="socio-titulo">Sócio 4</p>
+              <label class="socio-nome">Nome (opcional)<input name="socioNome4" placeholder="Sócio 4" autocomplete="off"></label>
+              <label>Participação nos lucros (%)<input name="socioPart4" inputmode="decimal" value="0,00"></label>
+              <label>Pró-labore mensal (R$)<input name="socioPL4" inputmode="decimal" value="1.743,00"></label>
+            </div>
+            <div class="socio-linha" data-socio="5" hidden>
+              <p class="socio-titulo">Sócio 5</p>
+              <label class="socio-nome">Nome (opcional)<input name="socioNome5" placeholder="Sócio 5" autocomplete="off"></label>
+              <label>Participação nos lucros (%)<input name="socioPart5" inputmode="decimal" value="0,00"></label>
+              <label>Pró-labore mensal (R$)<input name="socioPL5" inputmode="decimal" value="1.743,00"></label>
+            </div>
+            <p class="socios-soma" id="socios-soma"></p>
+          </div>
           <label>Custo de manter a sociedade por mês (R$)
             <input name="custoSociedade" inputmode="decimal" value="500,00">
             <small>Contador, taxas e anuidade da sociedade na OAB.</small>
@@ -121,7 +166,7 @@
           <label id="campo-iss-perc">Alíquota do ISS (%)
             <input name="issPercentual" inputmode="decimal" value="5,00">
           </label>
-          <label id="campo-iss-fixo" hidden>ISS fixo por mês (R$)
+          <label id="campo-iss-fixo" hidden>ISS fixo por mês, por profissional (R$)
             <input name="issFixo" inputmode="decimal" value="0,00">
           </label>
         </div>
@@ -137,6 +182,12 @@
       <span>Exportar o resultado completo:</span>
       <button class="btn" type="button" id="btn-excel">Baixar planilha Excel</button>
       <button class="btn btn-contorno" type="button" id="btn-pdf">Salvar em PDF</button>
+    </div>
+
+    <div id="bloco-socios" hidden>
+      <h3 class="titulo-calc calc-detalhe">Quanto fica para cada sócio, por mês</h3>
+      <p class="calc-nota">Na sociedade: pró-labore mais a parte dos lucros (os tributos da sociedade já foram pagos antes), menos INSS, IR e imposto mínimo de cada um. No autônomo: cada sócio sozinho, com a parte dos honorários e das despesas igual à sua participação.</p>
+      <div class="tabela-rolagem"><table class="tabela calc-tabela" id="calc-socios"></table></div>
     </div>
 
     <h3 class="titulo-calc calc-detalhe">Detalhe mês a mês (2027)</h3>
@@ -169,7 +220,7 @@
       <li>Evolução de 2027 a 2033 pela transição da LC 214/2025: em 2027 e 2028, CBS cobrada a 10,4% e IBS de 0,1%; de 2029 a 2032, o IBS sobe 10% da alíquota cheia por ano e o ISS cai na mesma proporção; em 2033, CBS de 10,5% e IBS de 18,7% (estimativa do Comitê Gestor, Resolução CGIBS 14/2026), sem ISS. Com a redução de 30% da advocacia, a carga sobre os honorários vai de 7,35% a 20,44%. Valores em reais de hoje, com os mesmos dados em todos os anos; no Simples, o DAS fica igual.</li>
       <li>Simples Nacional pelo Anexo IV, com ISS no DAS e contribuição patronal de 20% sobre o pró-labore paga à parte. Lucro Presumido com presunção de 32% (35,2% na receita anual acima de R$ 5 milhões), IRPJ, adicional, CSLL e ISS informado.</li>
       <li>Lucros distribuídos ao titular: retenção de 10% acima de R$ 50 mil por mês tratada como antecipação do imposto mínimo anual (Lei 15.270/2025), com redutor de 34% no Lucro Presumido. No Simples, a retenção é discutida na Justiça.</li>
-      <li>Estimativa para comparação, para um único advogado sem empregados. Não substitui a análise de contador ou advogado tributarista.</li>
+      <li>Estimativa para comparação, para sociedade unipessoal ou com até 5 sócios, sem empregados. Na sociedade com vários sócios, a retenção sobre lucros e o imposto mínimo anual são calculados para cada sócio; o ISS fixo é multiplicado pelo número de sócios. Não substitui a análise de contador ou advogado tributarista.</li>
     </ul>
   </div>
 </section>

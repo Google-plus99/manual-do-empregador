@@ -687,3 +687,16 @@ section.ferramenta{padding:48px 0 64px}
 .calc-aviso-grupo{margin:0;font-size:.86rem;line-height:1.5;background:rgba(201,162,77,.12);border-left:3px solid var(--dourado);padding:10px 12px}
 .calc-aviso-grupo b{color:var(--dourado)}
 @media print{.calc-aviso-grupo{display:none!important}}
+/* sociedade com vários sócios */
+.calc-tipo{border:0;padding:0;margin:0;display:grid;gap:8px}
+.calc-tipo legend{font-weight:600;font-size:.92rem;margin-bottom:6px}
+.calc-tipo label{display:flex;align-items:center;gap:10px;font-weight:400}
+.calc-tipo input{width:18px;height:18px;margin:0;accent-color:var(--dourado)}
+.socios{display:grid;gap:12px}
+.socio-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border:1px solid rgba(201,162,77,.3);background:rgba(0,0,0,.25)}
+.socio-linha .socio-titulo{grid-column:1/-1;margin:0;font-family:Anton,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--dourado)}
+.socio-linha .socio-nome{grid-column:1/-1}
+.socio-linha label{font-size:.84rem}
+.socios-soma{margin:0;font-size:.85rem;color:var(--suave)}
+.socios-soma.erro{color:#f0a3a3}
+@media print{.calc-tipo,.socios,#campo-prolabore{display:none!important}}

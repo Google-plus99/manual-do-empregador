@@ -90,7 +90,12 @@ function relatorio() {
   if (f && $("rel-dados")) {
     const v = n => f.elements[n]?.value || "";
     const iss = v("issModo") === "fixo" ? `ISS fixo da sociedade R$ ${v("issFixo")}` : `ISS da sociedade ${v("issPercentual")}%`;
-    $("rel-dados").textContent = `Dados informados: regras de 2027; honorários R$ ${v("honorarios")} por mês; despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo ${v("issAutonomo")}%; pró-labore R$ ${v("prolabore")}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}.`;
+    const pluri = f.elements.tipoSociedade?.value === "pluripessoal";
+    const n = Number(v("nSocios")) || 2;
+    const soc = pluri
+      ? `sociedade com ${n} sócios (` + Array.from({ length: n }, (_, i) => `${v("socioNome" + (i + 1)) || "Sócio " + (i + 1)}: ${v("socioPart" + (i + 1))}% dos lucros, pró-labore R$ ${v("socioPL" + (i + 1))}`).join("; ") + ")"
+      : `sociedade unipessoal, pró-labore R$ ${v("prolabore")}`;
+    $("rel-dados").textContent = `Dados informados: regras de 2027; honorários do escritório R$ ${v("honorarios")} por mês; despesas R$ ${v("despesas")} (R$ ${v("despesasCredito")} com crédito); ISS do autônomo ${v("issAutonomo")}%; ${soc}; custo da sociedade R$ ${v("custoSociedade")}; ${iss}${v("issModo") === "fixo" ? " por profissional" : ""}.`;
   }
 }
 
