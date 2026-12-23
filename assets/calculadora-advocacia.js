@@ -478,7 +478,7 @@ export function montarPlanilha(ExcelJS, d, titular) {
   let ws = nova('Resumo', [44, 24, 24, 24]);
   titulo(ws, 'Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (2027)', 4);
   grupo(ws, 'Dados informados (valores mensais)', 4);
-  [['Honorários contratuais', e.honorarios], ['Honorários de sucumbência', e.sucumbencia], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['Alíquota do ISS do autônomo (%)', e.issAutonomo], ...(d.r.pluri ? [] : [['Pró-labore do titular', e.prolabore]]), ['Custo de manter a sociedade', e.custoSociedade]]
+  [['Honorários contratuais', e.honorarios], ['Honorários de sucumbência', e.sucumbencia], ['Despesas do escritório', e.despesas], ['Despesas que geram crédito de CBS e IBS', e.despesasCredito], ['Alíquota do ISS do autônomo (%)', e.issAutonomo], ...(d.r.pluri ? [] : [['Pró-labore do titular', e.prolabore]]), ['Custo de manter a sociedade', e.custoSociedade]]
     .forEach(([a, v]) => { const r = ws.addRow([a, v]); r.getCell(2).numFmt = a.includes('(%)') ? '0.00' : moeda; });
   if (d.r.pluri) {
     ws.addRow(['Tipo de sociedade', `Com vários sócios (${d.r.socios.length})`]);
