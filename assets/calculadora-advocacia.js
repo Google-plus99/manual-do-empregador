@@ -215,9 +215,63 @@ function render(form) {
   document.getElementById('calc-alertas').innerHTML = r.alertas.map(a => `<p>${a}</p>`).join('');
 }
 
+// Ponto de informação (i) em cada campo, como no simulador
+const DICAS = {
+  titular: 'Nome que aparece no cabeçalho do relatório impresso. Os dados ficam só no seu navegador.',
+  ano: '2026: regras atuais, sem CBS e IBS efetivos; no Lucro Presumido entram PIS e Cofins. 2027: entra a CBS, que substitui PIS e Cofins, e o IBS em teste. A cobrança começa em 1º de março de 2027.',
+  honorarios: 'Média do que o escritório recebe por mês, somando honorários contratuais e de êxito. Se a receita varia, some os últimos 12 meses e divida por 12. No autônomo é o que entra no CPF; na sociedade, a receita bruta.',
+  despesas: 'Gastos mensais da atividade: aluguel, condomínio, sistemas, internet, telefone, material e anuidade da OAB. No autônomo, são deduzidas no livro-caixa do carnê-leão; na sociedade, reduzem o lucro a distribuir. Não inclua tributos.',
+  despesasCredito: 'Parte das despesas paga com nota fiscal a empresas do regime regular de CBS e IBS (Lucro Presumido ou Real), como aluguel de imóvel de empresa, softwares e equipamentos. Em 2027, o imposto embutido nelas vira crédito para o autônomo e para a sociedade no Lucro Presumido. Compras de pessoas físicas e de empresas do Simples geram pouco ou nenhum crédito.',
+  issAutonomo: 'ISS que o advogado autônomo paga ao município. Na maioria das cidades é um valor fixo por ano: divida por 12. Consulte o site ou o carnê da prefeitura.',
+  prolabore: 'Retirada mensal do titular como remuneração pelo trabalho. Paga INSS (11% do titular e 20% da sociedade) e Imposto de Renda pela tabela. Deve ser de pelo menos um salário mínimo. O restante do lucro é distribuído como lucros.',
+  custoSociedade: 'Custos que só existem com a sociedade: contador, anuidade da sociedade na OAB, taxas e certificado digital. Entram nos dois cenários de sociedade.',
+  issModo: 'No Lucro Presumido, a sociedade paga ISS fixo por profissional se o município a reconhecer como sociedade uniprofissional (Decreto-Lei 406/1968, art. 9º). Se não reconhecer, paga um percentual sobre os honorários. No Simples, o ISS já está dentro do DAS.',
+  issPercentual: 'Alíquota do ISS do seu município para serviços de advocacia, entre 2% e 5%.',
+  issFixo: 'Valor mensal do ISS fixo cobrado da sociedade, por profissional. Se o município cobra por ano, divida por 12.',
+};
+const escAttr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const iconeInfo = (texto, nome) => `<span class="info" tabindex="0" role="button" aria-label="Informação sobre ${escAttr(nome)}" data-dica="${escAttr(texto)}">i</span>`;
+
+function iniciarDicas(form) {
+  for (const [nome, texto] of Object.entries(DICAS)) {
+    const campo = form.elements[nome];
+    const el = campo && (campo.length && !campo.tagName ? campo[0] : campo);
+    if (!el) continue;
+    const alvo = nome === 'ano' ? form.querySelector('.calc-ano legend') : el.closest('label');
+    if (!alvo || alvo.querySelector('.info')) continue;
+    const textoNo = [...alvo.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    const rotulo = (textoNo ? textoNo.textContent : alvo.textContent).trim();
+    if (textoNo) textoNo.after(document.createRange().createContextualFragment(' ' + iconeInfo(texto, rotulo)));
+    else alvo.insertAdjacentHTML('beforeend', ' ' + iconeInfo(texto, rotulo));
+  }
+  const tip = document.createElement('div');
+  tip.id = 'dica'; tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  let atual = null;
+  const mostrar = el => {
+    atual = el; tip.textContent = el.dataset.dica; tip.classList.add('on'); el.classList.add('on');
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8));
+    let y = r.bottom + 8; if (y + th > innerHeight - 8) y = r.top - th - 8;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  };
+  const esconder = () => { if (atual) atual.classList.remove('on'); atual = null; tip.classList.remove('on'); };
+  const info = e => e.target.closest && e.target.closest('.info');
+  document.addEventListener('mouseover', e => { const i = info(e); if (i) mostrar(i); });
+  document.addEventListener('mouseout', e => { const i = info(e); if (i && document.activeElement !== i) esconder(); });
+  document.addEventListener('focusin', e => { if (e.target.classList?.contains('info')) mostrar(e.target); });
+  document.addEventListener('focusout', e => { if (e.target.classList?.contains('info')) esconder(); });
+  // O (i) fica dentro do rótulo: o clique mostra a dica sem mexer no campo
+  document.addEventListener('click', e => { const i = info(e); if (i) { e.preventDefault(); e.stopPropagation(); i.focus(); mostrar(i); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') esconder(); });
+  addEventListener('scroll', () => { if (atual) mostrar(atual); }, true);
+  addEventListener('resize', () => { if (atual) mostrar(atual); });
+}
+
 function iniciar() {
   const form = document.getElementById('calc-form');
   if (!form) return;
+  iniciarDicas(form);
   const issModo = form.elements.issModo;
   const trocaIss = () => {
     document.getElementById('campo-iss-perc').hidden = issModo.value !== 'percentual';

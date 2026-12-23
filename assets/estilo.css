@@ -627,3 +627,9 @@ section.ferramenta{padding:48px 0 64px}
 #calculadora{overflow-x:clip}
 #calculadora .produto-capa{width:100%;max-width:420px}
 .tela .regime strong{white-space:nowrap}
+/* ponto de informação (i) dos campos da calculadora */
+.calc-form .info{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:4px;border-radius:50%;border:1px solid var(--dourado);color:var(--dourado);font:italic 700 11px/1 Georgia,serif;cursor:help;vertical-align:1px;user-select:none}
+.calc-form .info:hover,.calc-form .info:focus-visible,.calc-form .info.on{background:var(--dourado);color:#1a1208;outline:none}
+#dica{position:fixed;z-index:300;max-width:300px;background:#f4efe6;color:#1d1d1d;font-size:.82rem;line-height:1.45;padding:10px 12px;border-left:3px solid var(--dourado);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .12s}
+#dica.on{opacity:1}
+@media print{#dica,.calc-form .info{display:none!important}}
