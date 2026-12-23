@@ -77,6 +77,16 @@
           <li><b>Lucro Real:</b> IRPJ e CSLL sobre o lucro contábil efetivo. Raro em escritórios pequenos pelo custo da contabilidade; não entra nesta comparação.</li>
         </ul>
       </article>
+      <article class="quadro-calc quadro-largo">
+        <span class="quadro-num">5</span>
+        <h2>Sucumbência: como entra no cálculo</h2>
+        <p>Os honorários de sucumbência são pagos pela parte vencida e pertencem ao advogado (art. 23 do Estatuto da OAB e art. 85 do CPC). O advogado sócio pode pedir que sejam pagos à sociedade de que faz parte (CPC, art. 85, § 15). Por isso a calculadora tem um campo próprio para eles, separado dos honorários contratuais.</p>
+        <ul>
+          <li><b>Imposto de Renda e INSS: sempre incidem.</b> No autônomo, a sucumbência entra no carnê-leão e no INSS de contribuinte individual. Na sociedade, vira receita dela: no Simples, entra no DAS e na faixa de receita; no Lucro Presumido, entra na base de IRPJ e CSLL e depois sai como lucro distribuído.</li>
+          <li><b>CBS, IBS e ISS: questão em aberto.</b> A LC 214/2025 não diz expressamente se a sucumbência é tributada. Há bons argumentos pela não incidência: ela é fixada pelo juiz e paga pela parte vencida, que não contratou o advogado, e não há a quem emitir o documento fiscal. A OAB/SP registra os dois entendimentos, e o Fisco pode adotar o da cobrança.</li>
+          <li><b>Como escolher na calculadora:</b> "Cobrar" é a posição conservadora, que evita surpresa com autuação. "Não cobrar" mostra o resultado com a tese da não incidência. Compare os dois. No Simples, a receita entra inteira no DAS nos dois casos, porque o Simples não separa a base.</li>
+        </ul>
+      </article>
     </div>
 
     <div class="calc">
@@ -85,10 +95,23 @@
           <input name="titular" autocomplete="name" placeholder="Ex.: Dra. Ana Souza">
         </label>
         <input type="hidden" name="ano" value="2027">
-        <label>Honorários recebidos por mês (R$)
+        <label>Honorários contratuais por mês (R$)
           <input name="honorarios" inputmode="decimal" value="15.000,00">
-          <small>Média mensal, sem a sucumbência que você queira separar.</small>
+          <small>Média mensal paga pelos clientes, incluindo êxito. A sucumbência vai no campo abaixo.</small>
         </label>
+        <div class="calc-sucumbencia">
+          <label>Honorários de sucumbência por mês (R$)
+            <input name="sucumbencia" inputmode="decimal" value="0,00">
+            <small>Média mensal: some o recebido em 12 meses e divida por 12. Sempre paga Imposto de Renda e INSS.</small>
+          </label>
+          <label>CBS, IBS e ISS sobre a sucumbência
+            <select name="sucIva">
+              <option value="sim" selected>Cobrar (conservadora)</option>
+              <option value="nao">Não cobrar (não incidência)</option>
+            </select>
+            <small>A lei não resolveu a questão. Veja o (i) e o quadro "Sucumbência" acima.</small>
+          </label>
+        </div>
         <label>Despesas do escritório por mês (R$)
           <input name="despesas" inputmode="decimal" value="2.000,00">
           <small>Aluguel, sistemas, telefone, materiais. No autônomo, entram no livro-caixa.</small>
@@ -219,6 +242,7 @@
       <li>Em 2027, CBS de referência de 10,5% (cobrada a 10,4%) e IBS de 0,1%, com a redução de 30% da advocacia: 7,35% sobre os honorários, menos os créditos das despesas com nota de empresa do regime regular. A cobrança começa em 1º de março de 2027.</li>
       <li>Evolução de 2027 a 2033 pela transição da LC 214/2025: em 2027 e 2028, CBS cobrada a 10,4% e IBS de 0,1%; de 2029 a 2032, o IBS sobe 10% da alíquota cheia por ano e o ISS cai na mesma proporção; em 2033, CBS de 10,5% e IBS de 18,7% (estimativa do Comitê Gestor, Resolução CGIBS 14/2026), sem ISS. Com a redução de 30% da advocacia, a carga sobre os honorários vai de 7,35% a 20,44%. Valores em reais de hoje, com os mesmos dados em todos os anos; no Simples, o DAS fica igual.</li>
       <li>Simples Nacional pelo Anexo IV, com ISS no DAS e contribuição patronal de 20% sobre o pró-labore paga à parte. Lucro Presumido com presunção de 32% (35,2% na receita anual acima de R$ 5 milhões), IRPJ, adicional, CSLL e ISS informado.</li>
+      <li>Honorários de sucumbência em campo próprio: Imposto de Renda e INSS sempre incidem; CBS, IBS e ISS conforme a opção escolhida, porque a LC 214/2025 não resolveu a questão. Na sociedade, a sucumbência é tratada como receita dela (CPC, art. 85, § 15); no Simples, entra inteira no DAS.</li>
       <li>Lucros distribuídos ao titular: retenção de 10% acima de R$ 50 mil por mês tratada como antecipação do imposto mínimo anual (Lei 15.270/2025), com redutor de 34% no Lucro Presumido. No Simples, a retenção é discutida na Justiça.</li>
       <li>Estimativa para comparação, para sociedade unipessoal ou com até 5 sócios, sem empregados. Na sociedade com vários sócios, a retenção sobre lucros e o imposto mínimo anual são calculados para cada sócio; o ISS fixo é multiplicado pelo número de sócios. Não substitui a análise de contador ou advogado tributarista.</li>
     </ul>

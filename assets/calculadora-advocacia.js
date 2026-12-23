@@ -121,15 +121,20 @@ export function calcular(e, anoPedido) {
   const { cbs, ibs, fatorIss } = aliquotasDoAno(ano);
   const tIva = (cbs + ibs) * (1 - P.reducaoAdvocacia);          // alíquota efetiva da advocacia
   const H = Math.max(0, e.honorarios), D = Math.max(0, e.despesas);
+  // Sucumbência: IR e INSS sempre; CBS, IBS e ISS só se o usuário adotar a posição conservadora (sucIva)
+  const S = Math.max(0, e.sucumbencia || 0), sucIva = e.sucIva !== 'nao';
+  const RT = H + S;                       // tudo o que o escritório recebe
+  const Hc = H + (sucIva ? S : 0);        // base de CBS, IBS e ISS
+  const notaSuc = S > 0 ? (sucIva ? ', incluindo a sucumbência (posição conservadora)' : ', sem a sucumbência (tese da não incidência)') : '';
   const Dc = Math.min(D, Math.max(0, e.despesasCredito));
   const CS = Math.max(0, e.custoSociedade);
   const socios = normalizarSocios(e);
   const n = socios.length, pluri = n > 1;
   const quem = pluri ? 'dos sócios' : 'do titular';
   const credito = Dc * (cbs + ibs) / (1 + cbs + ibs);
-  const debito = H * tIva;
+  const debito = Hc * tIva;
   const ivaLiq = Math.max(0, debito - credito);
-  const memoIva = `${pct2(tIva)} sobre ${brl(H)} (CBS ${pct2(cbs)} + IBS ${pct2(ibs)}, com redução de 30%) = ${brl(debito)}, menos crédito de ${brl(credito)} embutido em ${brl(Dc)} de despesas com nota`;
+  const memoIva = `${pct2(tIva)} sobre ${brl(Hc)}${notaSuc} (CBS ${pct2(cbs)} + IBS ${pct2(ibs)}, com redução de 30%) = ${brl(debito)}, menos crédito de ${brl(credito)} embutido em ${brl(Dc)} de despesas com nota`;
   const sumPL = somar(socios, 'pl');
   const res = { ano, pluri, socios, aliquotas: { cbs, ibs, fatorIss, tIva } };
   const linhasSocios = (lista, comRetencao) => pluri ? lista.flatMap(x => [
@@ -141,53 +146,54 @@ export function calcular(e, anoPedido) {
   {
     const aliqIss = Math.max(0, e.issAutonomo) / 100;
     const cada = socios.map(x => {
-      const h = H * x.part, d = D * x.part, dc = Dc * x.part;
+      const h = H * x.part, sc = S * x.part, hc = Hc * x.part, d = D * x.part, dc = Dc * x.part;
       const cr = dc * (cbs + ibs) / (1 + cbs + ibs);
-      const iva = Math.max(0, h * tIva - cr);
-      const inss = h > 0 ? Math.min(h, P.tetoINSS) * P.inssAutonomo : 0;
-      const iss = h * aliqIss * fatorIss;
-      const rend = Math.max(0, h - d - iva);
+      const iva = Math.max(0, hc * tIva - cr);
+      const inss = h + sc > 0 ? Math.min(h + sc, P.tetoINSS) * P.inssAutonomo : 0;
+      const iss = hc * aliqIss * fatorIss;
+      const rend = Math.max(0, h + sc - d - iva);
       const deducoes = inss + iss;
       const ir = irMensal(rend, deducoes);
       const irpfm = irpfmAnual(rend * 12, ir * 12) / 12;
-      return { nome: x.nome, part: x.part, h, d, iva, inss, iss, rend, deducoes: Math.max(deducoes, P.descontoSimplificado), ir, irpfm, liquido: h - d - iva - inss - iss - ir - irpfm };
+      return { nome: x.nome, part: x.part, h: h + sc, d, iva, inss, iss, rend, deducoes: Math.max(deducoes, P.descontoSimplificado), ir, irpfm, liquido: h + sc - d - iva - inss - iss - ir - irpfm };
     });
     const t = k => somar(cada, k);
     const um = cada[0];
-    const issMemo = `${pct2(aliqIss)} sobre ${brl(H)}` + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`);
+    const issMemo = `${pct2(aliqIss)} sobre ${brl(Hc)}${notaSuc}` + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`);
     const itens = [
       ['CBS e IBS', t('iva'), memoIva + (pluri ? ', somando os sócios' : '')],
-      ['INSS do autônomo (contribuinte individual)', t('inss'), pluri ? `20% dos honorários de cada sócio, limitado ao teto de ${brl(P.tetoINSS)}` : `20% de ${brl(Math.min(H, P.tetoINSS))} (honorários limitados ao teto de ${brl(P.tetoINSS)})`],
+      ['INSS do autônomo (contribuinte individual)', t('inss'), pluri ? `20% do que cada sócio recebe${S > 0 ? ', com a sucumbência' : ''}, limitado ao teto de ${brl(P.tetoINSS)}` : `20% de ${brl(Math.min(RT, P.tetoINSS))} (honorários${S > 0 ? ' e sucumbência' : ''} limitados ao teto de ${brl(P.tetoINSS)})`],
       ['ISS', t('iss'), issMemo],
       ['IR (carnê-leão)', t('ir'), pluri ? 'Tabela progressiva para cada sócio, com a redução da Lei 15.270/2025' : `Tabela progressiva sobre ${brl(Math.max(0, um.rend - um.deducoes))}, com a redução da Lei 15.270/2025`],
     ];
     if (t('irpfm') > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', t('irpfm'), pluri ? 'Calculado para cada sócio sobre a própria renda anual' : `Renda anual de ${brl(um.rend * 12)}, menos o IR já pago no ano, dividido por 12`]);
     const base = [
-      ['Honorários', H, pluri ? `Divididos entre os sócios na proporção de cada um, cada um no próprio CPF` : 'Média mensal informada; recebidos no CPF'],
+      ['Honorários contratuais', H, pluri ? `Divididos entre os sócios na proporção de cada um, cada um no próprio CPF` : 'Média mensal informada; recebidos no CPF'],
+      ...(S > 0 ? [['Honorários de sucumbência', S, `Recebidos no CPF${pluri ? ' de cada sócio, na mesma proporção' : ''}; entram no IR e no INSS` + (sucIva ? ', e também em CBS, IBS e ISS (posição conservadora)' : '; fora de CBS, IBS e ISS (tese da não incidência)')]] : []),
       ['Despesas do escritório', D, pluri ? 'Divididas na mesma proporção; deduzidas no livro-caixa de cada um' : 'Deduzidas no livro-caixa'],
-      ['Rendimento tributável (livro-caixa)', t('rend'), 'Honorários menos despesas e CBS/IBS'],
+      ['Rendimento tributável (livro-caixa)', t('rend'), `Honorários${S > 0 ? ' e sucumbência' : ''} menos despesas e CBS/IBS`],
       ['Deduções do IR', t('deducoes'), pluri ? 'INSS e ISS pagos, ou o desconto simplificado, o maior para cada um' : (um.deducoes > P.descontoSimplificado ? 'INSS e ISS pagos' : `Desconto simplificado de ${brl(P.descontoSimplificado)}, maior que INSS e ISS`)],
-      ...(pluri ? cada.map(x => [`${x.nome}: honorários no CPF`, x.h, `${pct2(x.part)} dos honorários`]) : []),
+      ...(pluri ? cada.map(x => [`${x.nome}: recebido no CPF`, x.h, `${pct2(x.part)} dos honorários${S > 0 ? ' e da sucumbência' : ''}`]) : []),
     ];
     const tributos = soma(itens);
-    res.autonomo = { nome: pluri ? 'Cada sócio como autônomo com CNPJ técnico' : 'Autônomo com CNPJ técnico', curto: 'Autônomo', ok: true, itens, base, tributos, custos: D, liquido: H - D - tributos, irrf: 0,
+    res.autonomo = { nome: pluri ? 'Cada sócio como autônomo com CNPJ técnico' : 'Autônomo com CNPJ técnico', curto: 'Autônomo', ok: true, itens, base, tributos, custos: D, liquido: RT - D - tributos, irrf: 0,
       socios: cada.map(x => ({ nome: x.nome, part: x.part, bruto: x.h - x.d, tributos: x.iva + x.inss + x.iss + x.ir + x.irpfm, liquido: x.liquido })) };
   }
 
   // ---------- 2) Sociedade no Simples Nacional ----------
   {
-    const rbt12 = H * 12;
+    const rbt12 = RT * 12;
     const aliq = aliquotaSimples(rbt12);
     if (aliq == null) {
       res.simples = { nome: 'Sociedade no Simples Nacional', curto: 'Simples Nacional', ok: false, motivo: 'Receita anual acima de R$ 4,8 milhões: a sociedade não pode optar pelo Simples Nacional.' };
     } else {
       const f = P.anexoIV.find(([lim]) => rbt12 <= lim);
-      const das = H * aliq;
+      const das = RT * aliq;
       const cpp = sumPL * P.cpp;
-      const lucro = Math.max(0, H - D - CS - das - sumPL - cpp);
+      const lucro = Math.max(0, RT - D - CS - das - sumPL - cpp);
       const ps = porSocio(socios, lucro, null, false);
       const itens = [
-        ['DAS do Simples (Anexo IV)', das, `${pct2(aliq)} sobre ${brl(H)}: alíquota efetiva da faixa de receita anual até ${brl(f[0])} (nominal ${pct2(f[1])}, dedução ${brl(f[2])}); inclui IRPJ, CSLL, CBS e ISS` + (pluri ? '; a faixa considera a receita de todo o escritório' : '')],
+        ['DAS do Simples (Anexo IV)', das, `${pct2(aliq)} sobre ${brl(RT)}${S > 0 ? ' (honorários e sucumbência: no Simples a receita entra inteira no DAS)' : ''}: alíquota efetiva da faixa de receita anual até ${brl(f[0])} (nominal ${pct2(f[1])}, dedução ${brl(f[2])}); inclui IRPJ, CSLL, CBS e ISS` + (pluri ? '; a faixa considera a receita de todo o escritório' : '')],
         ['INSS patronal (20% do pró-labore)', cpp, `20% de ${brl(sumPL)}, pago fora do DAS no Anexo IV`],
         [`INSS ${quem} (11%)`, somar(ps, 'inss'), pluri ? '11% do pró-labore de cada sócio, até o teto' : `11% de ${brl(Math.min(sumPL, P.tetoINSS))}`],
         ['IR sobre o pró-labore', somar(ps, 'ir'), 'Tabela progressiva sobre o pró-labore menos as deduções, com a redução da Lei 15.270/2025' + (pluri ? ', para cada sócio' : '')],
@@ -195,34 +201,35 @@ export function calcular(e, anoPedido) {
       if (somar(ps, 'irpfm') > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', somar(ps, 'irpfm'), pluri ? 'Calculado para cada sócio sobre o pró-labore e a sua parte dos lucros, sem redutor no Simples' : `Renda anual de ${brl((sumPL + lucro) * 12)} (pró-labore e lucros), menos o IR já pago, sem redutor no Simples`]);
       const irrf = somar(ps, 'irrf');
       const base = [
-        ['Honorários', H, `Receita da sociedade; ${brl(rbt12)} por ano`],
+        ['Honorários contratuais', H, `Receita da sociedade; ${brl(rbt12)} por ano${S > 0 ? ' com a sucumbência' : ''}`],
+        ...(S > 0 ? [['Honorários de sucumbência', S, 'Pagos à sociedade a pedido do advogado (CPC, art. 85, § 15); somam-se à receita bruta do Simples']] : []),
         ['Despesas do escritório', D, 'Informadas'],
         ['Custo de manter a sociedade', CS, 'Contador, taxas e anuidade da sociedade'],
         [pluri ? 'Pró-labore dos sócios (total)' : 'Pró-labore do titular', sumPL, 'Informado'],
-        [pluri ? 'Lucro distribuído aos sócios (total)' : 'Lucro distribuído ao titular', lucro, 'Honorários menos despesas, custos, DAS, pró-labore e INSS patronal'],
+        [pluri ? 'Lucro distribuído aos sócios (total)' : 'Lucro distribuído ao titular', lucro, `Honorários${S > 0 ? ' e sucumbência' : ''} menos despesas, custos, DAS, pró-labore e INSS patronal`],
         ['Retenção na fonte sobre lucros (antecipação)', irrf, irrf > 0 ? '10% sobre lucros acima de R$ 50 mil no mês, por sócio; compensada no IRPFM' : 'Não há: nenhum sócio recebe lucros acima de R$ 50 mil no mês'],
         ...linhasSocios(ps, true),
       ];
       const tributos = soma(itens);
-      res.simples = { nome: 'Sociedade no Simples Nacional', curto: 'Simples Nacional', ok: true, itens, base, tributos, custos: D + CS, liquido: H - D - CS - tributos, lucro, aliq, irrf,
+      res.simples = { nome: 'Sociedade no Simples Nacional', curto: 'Simples Nacional', ok: true, itens, base, tributos, custos: D + CS, liquido: RT - D - CS - tributos, lucro, aliq, irrf,
         socios: ps.map(x => ({ nome: x.nome, part: x.part, bruto: x.pl + x.lucro, tributos: x.inss + x.ir + x.irpfm, liquido: x.liquido, irrf: x.irrf })) };
     }
   }
 
   // ---------- 3) Sociedade no Lucro Presumido ----------
   {
-    const anual = H * 12;
+    const anual = RT * 12;
     const basePres = (Math.min(anual, P.limite5mi) * P.presuncao + Math.max(0, anual - P.limite5mi) * P.presuncaoAcima5mi) / 12;
     const irpj = basePres * P.irpj + Math.max(0, basePres - P.limiteAdicional) * P.adicional;
     const csll = basePres * P.csll;
-    const issCheio = e.issModo === 'fixo' ? Math.max(0, e.issFixo) * n : H * Math.max(0, e.issPercentual) / 100;
+    const issCheio = e.issModo === 'fixo' ? Math.max(0, e.issFixo) * n : Hc * Math.max(0, e.issPercentual) / 100;
     const iss = issCheio * fatorIss;
     const cpp = sumPL * P.cpp;
-    const lucroAntesIR = H - D - CS - ivaLiq - iss - sumPL - cpp;
+    const lucroAntesIR = RT - D - CS - ivaLiq - iss - sumPL - cpp;
     const lucro = Math.max(0, lucroAntesIR - irpj - csll);
     const cargaEmpresa = lucroAntesIR > 0 ? (irpj + csll) / lucroAntesIR : null;
     const ps = porSocio(socios, lucro, cargaEmpresa, true);
-    const issMemo = (e.issModo === 'fixo' ? (pluri ? `Valor fixo de ${brl(Math.max(0, e.issFixo))} por profissional × ${n} sócios (sociedade uniprofissional)` : 'Valor fixo informado (sociedade uniprofissional)') : `${pct2(Math.max(0, e.issPercentual) / 100)} sobre ${brl(H)}`) + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`);
+    const issMemo = (e.issModo === 'fixo' ? (pluri ? `Valor fixo de ${brl(Math.max(0, e.issFixo))} por profissional × ${n} sócios (sociedade uniprofissional)` : 'Valor fixo informado (sociedade uniprofissional)') : `${pct2(Math.max(0, e.issPercentual) / 100)} sobre ${brl(Hc)}${notaSuc}`) + (fatorIss === 1 ? '' : fatorIss === 0 ? '; ISS extinto em 2033' : ` × ${pct0(fatorIss)} (redução da transição)`);
     const itens = [
       ['CBS e IBS', ivaLiq, memoIva],
       ['IRPJ', irpj, `15% de ${brl(basePres)} (base presumida)` + (basePres > P.limiteAdicional ? ` + 10% sobre ${brl(basePres - P.limiteAdicional)} acima de R$ 20 mil` : '')],
@@ -235,29 +242,33 @@ export function calcular(e, anoPedido) {
     if (somar(ps, 'irpfm') > 0.5) itens.push(['Imposto mínimo anual (IRPFM), por mês', somar(ps, 'irpfm'), `${pluri ? 'Calculado para cada sócio' : `Renda anual de ${brl((sumPL + lucro) * 12)}`}, menos o IR já pago, com o redutor de 34% (carga da sociedade de ${cargaEmpresa != null ? pct2(cargaEmpresa) : '-'})`]);
     const irrf = somar(ps, 'irrf');
     const base = [
-      ['Honorários', H, `Receita da sociedade; ${brl(anual)} por ano`],
+      ['Honorários contratuais', H, `Receita da sociedade; ${brl(anual)} por ano${S > 0 ? ' com a sucumbência' : ''}`],
+      ...(S > 0 ? [['Honorários de sucumbência', S, 'Pagos à sociedade a pedido do advogado (CPC, art. 85, § 15); entram na base de IRPJ e CSLL' + (sucIva ? ' e em CBS, IBS e ISS (posição conservadora)' : '; fora de CBS, IBS e ISS (tese da não incidência)')]] : []),
       ['Despesas do escritório', D, 'Informadas'],
       ['Custo de manter a sociedade', CS, 'Contador, taxas e anuidade da sociedade'],
-      ['Base presumida de IRPJ e CSLL', basePres, anual > P.limite5mi ? '32% da receita até R$ 5 milhões por ano e 35,2% acima (LC 224/2025)' : '32% dos honorários'],
+      ['Base presumida de IRPJ e CSLL', basePres, anual > P.limite5mi ? '32% da receita até R$ 5 milhões por ano e 35,2% acima (LC 224/2025)' : `32% de ${brl(RT)}`],
       [pluri ? 'Pró-labore dos sócios (total)' : 'Pró-labore do titular', sumPL, 'Informado'],
-      [pluri ? 'Lucro distribuído aos sócios (total)' : 'Lucro distribuído ao titular', lucro, 'Honorários menos despesas, custos, tributos da sociedade, pró-labore e INSS patronal'],
+      [pluri ? 'Lucro distribuído aos sócios (total)' : 'Lucro distribuído ao titular', lucro, `Honorários${S > 0 ? ' e sucumbência' : ''} menos despesas, custos, tributos da sociedade, pró-labore e INSS patronal`],
       ['Retenção na fonte sobre lucros (antecipação)', irrf, irrf > 0 ? '10% sobre lucros acima de R$ 50 mil no mês, por sócio; compensada no IRPFM' : 'Não há: nenhum sócio recebe lucros acima de R$ 50 mil no mês'],
       ...linhasSocios(ps, true),
     ];
     const tributos = soma(itens);
-    res.presumido = { nome: 'Sociedade no Lucro Presumido', curto: 'Lucro Presumido', ok: true, itens, base, tributos, custos: D + CS, liquido: H - D - CS - tributos, lucro, irrf,
+    res.presumido = { nome: 'Sociedade no Lucro Presumido', curto: 'Lucro Presumido', ok: true, itens, base, tributos, custos: D + CS, liquido: RT - D - CS - tributos, lucro, irrf,
       socios: ps.map(x => ({ nome: x.nome, part: x.part, bruto: x.pl + x.lucro, tributos: x.inss + x.ir + x.irpfm, liquido: x.liquido, irrf: x.irrf })) };
   }
 
   // Alertas
   const alertas = [];
-  const anual = H * 12;
+  const anual = RT * 12;
   if (anual > 0 && anual / n < 55000) alertas.push(`Com receita anual abaixo de R$ 55 mil${pluri ? ' por advogado' : ''}, o autônomo estaria no limite do nanoempreendedor e ficaria fora da CBS e do IBS, mas a Receita Federal entende que a advocacia não pode usar essa dispensa. A calculadora considera a cobrança.`);
   const maiorIrrf = Math.max(res.simples.ok ? res.simples.irrf : 0, res.presumido.irrf);
   if (maiorIrrf > 0) alertas.push(`A distribuição de lucros passa de R$ 50 mil por mês${pluri ? ' para algum sócio' : ''}: a sociedade retém 10% na fonte (até ${brl(maiorIrrf)} por mês). Essa retenção é antecipação do imposto mínimo anual, e o que passar do imposto devido volta na declaração; a tabela mostra o custo final. No Simples Nacional, a retenção segue a posição da Receita Federal, mas há decisões liminares que a afastam para sociedades de advogados. No Simples, não aplicamos o redutor de 34%.`);
   if (socios.some(x => x.pl < P.salarioMinimo)) alertas.push(`Pró-labore abaixo de um salário mínimo${pluri ? ' para algum sócio' : ''}: a contribuição ao INSS não pode ter base menor que o salário mínimo.`);
   if (anual > 3600000 && anual <= 4800000) alertas.push('Receita anual acima de R$ 3,6 milhões: no Simples, o ISS passa a ser pago fora do DAS, o que não está detalhado aqui.');
   if (pluri) alertas.push('Na comparação com o autônomo, cada sócio recebe no próprio CPF a parte dos honorários e das despesas igual à sua participação nos lucros. Advogados que atuam juntos sem sociedade não podem dividir lucros entre si: cada um tributa o que recebe.');
+  if (S > 0) alertas.push(sucIva
+    ? 'Sucumbência: a calculadora aplica CBS, IBS e ISS sobre ela (posição conservadora). A LC 214/2025 não resolveu a questão e há bons argumentos pela não incidência; escolha a outra opção para ver a diferença. No Simples, a sucumbência recebida pela sociedade entra inteira no DAS.'
+    : 'Sucumbência: a calculadora não aplica CBS, IBS e ISS sobre ela (tese da não incidência). A LC 214/2025 não resolveu a questão e o Fisco pode entender de outra forma; o IR e o INSS incidem normalmente. No Simples, a sucumbência recebida pela sociedade entra inteira no DAS.');
   alertas.push('A CBS e o IBS do autônomo e do Lucro Presumido podem ser cobrados à parte do cliente. Se forem repassados no preço, o custo sai do bolso do cliente, e o cliente empresa do regime regular aproveita o crédito.');
   res.alertas = alertas;
   return res;
@@ -295,7 +306,7 @@ function ler(form) {
     ? Array.from({ length: n }, (_, i) => ({ nome: (f.get(`socioNome${i + 1}`) || '').trim() || `Sócio ${i + 1}`, part: num(f.get(`socioPart${i + 1}`)), pl: num(f.get(`socioPL${i + 1}`)) }))
     : null;
   return {
-    ano: 2027, honorarios: num(f.get('honorarios')), despesas: num(f.get('despesas')),
+    ano: 2027, honorarios: num(f.get('honorarios')), sucumbencia: num(f.get('sucumbencia')), sucIva: f.get('sucIva') || 'sim', despesas: num(f.get('despesas')),
     despesasCredito: num(f.get('despesasCredito')), issAutonomo: num(f.get('issAutonomo')),
     prolabore: num(f.get('prolabore')), custoSociedade: num(f.get('custoSociedade')),
     issModo: f.get('issModo'), issPercentual: num(f.get('issPercentual')), issFixo: num(f.get('issFixo')),
@@ -309,7 +320,7 @@ function render(form) {
   const regs = [r.autonomo, r.simples, r.presumido];
   const validos = regs.filter(x => x.ok);
   const melhor = validos.reduce((a, b) => (b.liquido > a.liquido ? b : a), validos[0]);
-  const H = e.honorarios;
+  const H = e.honorarios + e.sucumbencia;   // tudo o que o escritório recebe
 
   document.getElementById('calc-cards').innerHTML = regs.map(x => x.ok
     ? `<article class="calc-card${x === melhor && H > 0 ? ' melhor' : ''}">
@@ -318,7 +329,7 @@ function render(form) {
         <p class="calc-rot">Fica no seu bolso por mês</p>
         <p class="calc-valor">${brl(x.liquido)}</p>
         <p class="calc-linha"><span>Tributos</span><b>${brl(x.tributos)}</b></p>
-        <p class="calc-linha"><span>Carga sobre os honorários</span><b>${H > 0 ? pct(x.tributos / H) : '-'}</b></p>
+        <p class="calc-linha"><span>Carga sobre o total recebido</span><b>${H > 0 ? pct(x.tributos / H) : '-'}</b></p>
         <p class="calc-linha"><span>No ano</span><b>${brl(x.liquido * 12)}</b></p>
       </article>`
     : `<article class="calc-card indisponivel"><h3>${x.nome}</h3><p>${x.motivo}</p></article>`).join('');
@@ -329,7 +340,7 @@ function render(form) {
     : 'Informe os honorários para comparar.';
 
   // Detalhe mês a mês: todas as linhas de base e de tributos dos três cenários
-  const ORDEM = ['Honorários', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
+  const ORDEM = ['Honorários contratuais', 'Honorários de sucumbência', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
   const ordenar = l => l.sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99));
   const linhasBase = [], linhasTrib = [];
   validos.forEach(x => {
@@ -347,7 +358,7 @@ function render(form) {
     grupo('Tributos') +
     linhasTrib.map(n => `<tr><td>${n}</td>${regs.map(x => `<td>${valor(x, 'itens', n)}</td>`).join('')}</tr>`).join('') +
     `<tr class="total"><td>Total de tributos</td>${col(x => brl(x.tributos))}</tr>` +
-    `<tr><td>Carga sobre os honorários</td>${col(x => H > 0 ? pct(x.tributos / H) : '-')}</tr>` +
+    `<tr><td>Carga sobre o total recebido</td>${col(x => H > 0 ? pct(x.tributos / H) : '-')}</tr>` +
     `<tr class="total"><td>Fica no bolso por mês</td>${col(x => brl(x.liquido))}</tr>` +
     `<tr><td>Fica no bolso no ano</td>${col(x => brl(x.liquido * 12))}</tr></tbody>`;
 
@@ -456,18 +467,19 @@ export function montarPlanilha(ExcelJS, d, titular) {
   let ws = nova('Resumo', [44, 24, 24, 24]);
   titulo(ws, 'Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (2027)', 4);
   grupo(ws, 'Dados informados (valores mensais)', 4);
-  [['Honorários', e.honorarios], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['Alíquota do ISS do autônomo (%)', e.issAutonomo], ...(d.r.pluri ? [] : [['Pró-labore do titular', e.prolabore]]), ['Custo de manter a sociedade', e.custoSociedade]]
+  [['Honorários contratuais', e.honorarios], ['Honorários de sucumbência', e.sucumbencia], ['Despesas do escritório', e.despesas], ['Despesas com nota de empresa do regime regular', e.despesasCredito], ['Alíquota do ISS do autônomo (%)', e.issAutonomo], ...(d.r.pluri ? [] : [['Pró-labore do titular', e.prolabore]]), ['Custo de manter a sociedade', e.custoSociedade]]
     .forEach(([a, v]) => { const r = ws.addRow([a, v]); r.getCell(2).numFmt = a.includes('(%)') ? '0.00' : moeda; });
   if (d.r.pluri) {
     ws.addRow(['Tipo de sociedade', `Com vários sócios (${d.r.socios.length})`]);
     d.r.socios.forEach(x => { const row = ws.addRow([`${x.nome}: participação nos lucros e pró-labore`, `${(x.part * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% | ${brl(x.pl)}`]); });
   } else ws.addRow(['Tipo de sociedade', 'Unipessoal (um único advogado)']);
+  ws.addRow(['CBS, IBS e ISS sobre a sucumbência', e.sucIva === 'nao' ? 'Não considerados (tese da não incidência)' : 'Considerados (posição conservadora)']);
   ws.addRow(['ISS no Lucro Presumido', e.issModo === 'fixo' ? `Valor fixo de ${brl(e.issFixo)} por mês, por profissional` : `${e.issPercentual.toLocaleString('pt-BR')}% sobre os honorários`]);
   ws.addRow([]);
   cab(ws, ['Resultado por mês', ...regs.map(x => x.nome)]);
   const lin = (rot, f, fmt) => { const r = ws.addRow([rot, ...regs.map(x => x.ok ? f(x) : 'Não se aplica')]); for (let i = 2; i <= 4; i++) if (typeof r.getCell(i).value === 'number') r.getCell(i).numFmt = fmt || moeda; return r; };
   lin('Total de tributos', x => x.tributos);
-  lin('Carga sobre os honorários', x => e.honorarios > 0 ? x.tributos / e.honorarios : 0, porc);
+  lin('Carga sobre o total recebido', x => (e.honorarios + e.sucumbencia) > 0 ? x.tributos / (e.honorarios + e.sucumbencia) : 0, porc);
   destaque(lin('Fica no bolso por mês', x => x.liquido));
   lin('Fica no bolso no ano', x => x.liquido * 12);
   ws.addRow([]);
@@ -478,13 +490,13 @@ export function montarPlanilha(ExcelJS, d, titular) {
   ws = nova('Detalhe mensal', [44, 24, 24, 24]);
   titulo(ws, 'Detalhe mês a mês (2027)', 4);
   cab(ws, ['Por mês', ...regs.map(x => x.nome)]);
-  const ORDEM = ['Honorários', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
+  const ORDEM = ['Honorários contratuais', 'Honorários de sucumbência', 'Despesas do escritório', 'Custo de manter a sociedade', 'Rendimento tributável (livro-caixa)', 'Deduções do IR', 'Base presumida de IRPJ e CSLL', 'Pró-labore do titular', 'Lucro distribuído ao titular', 'Retenção na fonte sobre lucros (antecipação)'];
   const linhas = l => { const nomes = []; ok.forEach(x => x[l].forEach(([n]) => { if (!nomes.includes(n)) nomes.push(n); })); if (l === 'base') nomes.sort((a, b) => (ORDEM.indexOf(a) + 1 || 99) - (ORDEM.indexOf(b) + 1 || 99)); return nomes; };
   const preencher = (l, nomes) => nomes.forEach(n => { const r = ws.addRow([n, ...regs.map(x => { const it = x.ok && x[l].find(([k]) => k === n); return it ? it[1] : '-'; })]); for (let i = 2; i <= 4; i++) r.getCell(i).numFmt = moeda; });
   grupo(ws, 'Receita, custos e remuneração', 4); preencher('base', linhas('base'));
   grupo(ws, 'Tributos', 4); preencher('itens', linhas('itens'));
   destaque(lin('Total de tributos', x => x.tributos));
-  lin('Carga sobre os honorários', x => e.honorarios > 0 ? x.tributos / e.honorarios : 0, porc);
+  lin('Carga sobre o total recebido', x => (e.honorarios + e.sucumbencia) > 0 ? x.tributos / (e.honorarios + e.sucumbencia) : 0, porc);
   destaque(lin('Fica no bolso por mês', x => x.liquido));
   lin('Fica no bolso no ano', x => x.liquido * 12);
 
@@ -556,7 +568,9 @@ async function baixarExcel(btn) {
 // Ponto de informação (i) em cada campo, como no simulador
 const DICAS = {
   titular: 'Nome do escritório ou do advogado, que aparece no cabeçalho do relatório em PDF e na planilha. Os dados ficam só no seu navegador.',
-  honorarios: 'Média do que o escritório recebe por mês, somando honorários contratuais e de êxito. Se a receita varia, some os últimos 12 meses e divida por 12. No autônomo é o que entra no CPF; na sociedade, a receita bruta.',
+  honorarios: 'Média do que o escritório recebe por mês dos clientes, somando honorários contratuais e de êxito, sem a sucumbência, que tem campo próprio logo abaixo. Se a receita varia, some os últimos 12 meses e divida por 12. No autônomo é o que entra no CPF; na sociedade, a receita bruta.',
+  sucumbencia: 'Média mensal dos honorários de sucumbência, pagos pela parte vencida. Como entram de forma irregular, some o que recebeu em 12 meses e divida por 12. Pertencem ao advogado (art. 23 do Estatuto da OAB), mas o sócio pode pedir que sejam pagos à sociedade (CPC, art. 85, § 15): no autônomo entram no CPF, na sociedade entram como receita dela. Sempre incidem Imposto de Renda e INSS.',
+  sucIva: 'A LC 214/2025 não diz expressamente se a sucumbência paga CBS e IBS, e o ISS também é discutido. Há bons argumentos pela não incidência: a sucumbência é paga pela parte vencida por ordem judicial, e não pelo cliente em troca do serviço. O Fisco pode entender de outra forma. "Cobrar" é a posição conservadora, que considera a cobrança; "Não cobrar" mostra o resultado com a tese da não incidência. No Simples, a receita entra inteira no DAS nos dois casos.',
   despesas: 'Gastos mensais da atividade: aluguel, condomínio, sistemas, internet, telefone, material e anuidade da OAB. No autônomo, são deduzidas no livro-caixa do carnê-leão; na sociedade, reduzem o lucro a distribuir. Não inclua tributos.',
   despesasCredito: 'Parte das despesas paga com nota fiscal a empresas do regime regular de CBS e IBS (Lucro Presumido ou Real), como aluguel de imóvel de empresa, softwares e equipamentos. Em 2027, o imposto embutido nelas vira crédito para o autônomo e para a sociedade no Lucro Presumido. Compras de pessoas físicas e de empresas do Simples geram pouco ou nenhum crédito.',
   issAutonomo: 'Percentual do ISS que o município cobra sobre os honorários do advogado autônomo. Cada município tem a sua alíquota, entre 2% e 5%: consulte o site da prefeitura ou o contador. Se a sua cidade cobra um valor fixo por ano, divida esse valor por 12 e pelos honorários do mês e multiplique por 100 para chegar ao percentual.',
