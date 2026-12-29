@@ -92,7 +92,7 @@ export const OFERTAS = {
     nome: "Calculadora da Advocacia",
     descricao: `Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (licença ${LICENCA_MESES} meses)`,
     itens: ["calculadora"],
-    preco: 47,
+    preco: 60,
     de: 97,
   },
 };

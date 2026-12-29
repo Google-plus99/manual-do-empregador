@@ -10,7 +10,7 @@ Portal de vendas do **Instituto Felipe Lopes** (institutofelipelopes.com.br), co
 | `cartilha` | PDF Cartilha do Bom Fornecedor (Felipe Lopes, Paulo Uchoa e Virgilio Calmon, 24 p.) | R$ 37 (de 67) |
 | `simulador` | Licença do Simulador Regime Certo (Virgilio Calmon, co-autor) | R$ 97 (de 147) |
 | `advocacia` | PDF Advocacia Empreendedora (Felipe Lopes, 44 p., e-book de gestão para advogados, adicionado em 15/10/2026) | R$ 47 (de 97) |
-| `calculadora` | Licença da Calculadora da Advocacia (CNPJ técnico x sociedade unipessoal, adicionada em 23/12/2026, preço provisório) | R$ 47 (de 97) |
+| `calculadora` | Licença da Calculadora da Advocacia (Felipe Lopes e Virgilio Calmon; CNPJ técnico x sociedade, adicionada em 23/12/2026, no ar em 29/12/2026) | R$ 60 (de 97, definido em 29/12/2026) |
 | `kit-...` | 2 a 4 produtos no mesmo pedido, escolhidos no caixa | soma dos avulsos com 15% de desconto (ex.: Manual+Cartilha R$ 71,40; Manual+Simulador R$ 122,40; Manual+Advocacia R$ 79,90; os 4 R$ 193,80) |
 
 **Decisão (15/10/2026, substitui o Combo Gestão Segura):** não há combo nas páginas; cada produto é vendido separado. Na janela de compra, a "Oferta do caixa" mostra o produto escolhido fixo no topo e os outros como opção: incluindo 2 ou mais produtos, o pedido inteiro tem 15% de desconto (`DESCONTO_KIT`; as ofertas `kit-<produtos>` são geradas sozinhas em `assets/catalogo.js`, ex.: `kit-manual-simulador` R$ 122,40). Preços grandes com centavos quando não são inteiros. Os preços são de lançamento: abaixo de cada preço (cartões, carrossel, caixas das páginas e janela de compra) aparece "Condição de lançamento" (`.lancamento`), e a nota da seção de preços diz que os valores podem mudar para novas compras.
