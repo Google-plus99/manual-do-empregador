@@ -339,7 +339,7 @@ const JANELA = `
 
   function montarEscolha(extrasMarcados) {
     $("principal").innerHTML = `<span>${PRODUTOS[principal].nome}</span><b>${brl(OFERTAS[principal].preco)}</b>`;
-    $("escolha").innerHTML = Object.keys(PRODUTOS).filter(p => p !== principal).map(p =>
+    $("escolha").innerHTML = Object.keys(PRODUTOS).filter(p => p !== principal && !PRODUTOS[p].gratuito).map(p =>
       `<label class="item-pedido"><input type="checkbox" value="${p}"${extrasMarcados.includes(p) ? " checked" : ""}><span>${PRODUTOS[p].nome}</span><b>+ ${brl(OFERTAS[p].preco)}</b></label>`).join("");
     caixas = [...$("escolha").querySelectorAll("input")];
     caixas.forEach(c => c.addEventListener("change", atualizarResumo));

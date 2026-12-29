@@ -34,6 +34,7 @@ export default async function criarPagamento(request) {
   const nome = limpar(b.nome, 120);
   const email = limpar(b.email, 160).toLowerCase();
   if (!Object.hasOwn(OFERTAS, oferta)) return json({ erro: "Produto inválido." }, 400);
+  if (OFERTAS[oferta].gratuito) return json({ erro: "Este produto é gratuito e não está à venda." }, 400);
   if (nome.split(" ").length < 2) return json({ erro: "Informe nome e sobrenome." }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ erro: "Informe um e-mail válido." }, 400);
 

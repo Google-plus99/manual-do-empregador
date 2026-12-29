@@ -716,3 +716,4 @@ section.ferramenta{padding:48px 0 64px}
 .bloco-iss-lp[hidden]{display:none}
 .produto-hero .assinatura{margin:-4px 0 18px;font-size:.95rem;color:var(--vinho-texto,#c9a84c);letter-spacing:.02em}
 .produto-hero .assinatura a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}
+.caixa-preco .preco.gratis{font-size:2.6rem;color:#fff}

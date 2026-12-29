@@ -55,6 +55,7 @@ export const PRODUTOS = {
     tipo: "licenca",
     licenca: "adv",
     acesso: "calculadora-advocacia/",
+    gratuito: true, // gratuita no site desde 29/12/2026: fora do caixa, dos kits e da venda
     pagina: "calculadora-advocacia.html",
   },
 };
@@ -92,6 +93,7 @@ export const OFERTAS = {
     nome: "Calculadora da Advocacia",
     descricao: `Calculadora da Advocacia: CNPJ técnico x sociedade unipessoal (licença ${LICENCA_MESES} meses)`,
     itens: ["calculadora"],
+    gratuito: true,   // não é vendida enquanto for gratuita (ver PRODUTOS.calculadora)
     preco: 60,
     de: 97,
   },
@@ -104,7 +106,7 @@ export const OFERTAS = {
 // com id "kit-<produtos na ordem do catálogo>", ex.: "kit-manual-simulador".
 // ---------------------------------------------------------------------
 export const DESCONTO_KIT = 0.15;
-const ORDEM = Object.keys(PRODUTOS);
+const ORDEM = Object.keys(PRODUTOS).filter(p => !PRODUTOS[p].gratuito);   // produtos gratuitos não entram nos kits
 const centavos = v => Math.round(v * 100) / 100;
 
 export function idKit(itens) {

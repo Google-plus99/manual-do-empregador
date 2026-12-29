@@ -4,6 +4,9 @@
 
 const CHAVE_PUBLICA = { kty: "EC", x: "NSjLHwgVzBBXfeCI1YkhMqnqx3NYwtlZI7OBmlQlOHg", y: "bL_et3XvwvofgLFG89dzSe4TzEWywBl_WtNpFvAiDQI", crv: "P-256" };
 const REVOGADAS = [];
+// Versão gratuita (decidida em 29/12/2026): abre sem pedir a chave. Para voltar a cobrar, mude para false
+// e reative a oferta em assets/catalogo.js (PRODUTOS.calculadora.gratuito).
+const GRATUITA = true;
 const GUARDA = "ifl_calc_adv_licenca";
 const ACEITE = "ifl_calc_adv_termos_2026-12";
 
@@ -101,14 +104,15 @@ function relatorio() {
 }
 
 async function iniciar() {
+  $("btn-imprimir").addEventListener("click", () => { relatorio(); window.print(); });
+  window.addEventListener("beforeprint", relatorio);
+  if (GRATUITA) { $("gate").hidden = true; $("conteudo").inert = false; $("licenca-info").hidden = true; return; }
   $("gate-ativar").addEventListener("click", ativar);
   $("gate-chave").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) ativar(); });
   $("li-sair").addEventListener("click", () => {
     if (!confirm("Remover a licença deste navegador? Será preciso colar a chave de novo.")) return;
     guarda.del(GUARDA); $("gate-chave").value = ""; bloquear("");
   });
-  $("btn-imprimir").addEventListener("click", () => { relatorio(); window.print(); });
-  window.addEventListener("beforeprint", relatorio);
 
   // Chega pelo link da compra (?chave=...): preenche a chave
   let daUrl = null;

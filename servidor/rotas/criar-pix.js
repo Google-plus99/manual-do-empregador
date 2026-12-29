@@ -47,6 +47,7 @@ export default async function criarPix(request) {
 
   const { nome, email, cpf, oferta, whats } = await lerCorpo(request);
   if (!Object.hasOwn(OFERTAS, oferta)) return json({ erro: "Produto inválido." }, 400);
+  if (OFERTAS[oferta].gratuito) return json({ erro: "Este produto é gratuito e não está à venda." }, 400);
   const p = oferta, o = OFERTAS[p];
   const nomeLimpo = String(nome || "").trim().replace(/\s+/g, " ");
 
