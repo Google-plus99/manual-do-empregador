@@ -714,3 +714,5 @@ section.ferramenta{padding:48px 0 64px}
 .calc-card.melhor.atual .selo-atual{top:auto;bottom:-11px}
 .bloco-iss-lp{display:grid;gap:14px}
 .bloco-iss-lp[hidden]{display:none}
+.produto-hero .assinatura{margin:-4px 0 18px;font-size:.95rem;color:var(--vinho-texto,#c9a84c);letter-spacing:.02em}
+.produto-hero .assinatura a{color:inherit;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor}
