@@ -10,6 +10,7 @@ import statusPix from "./rotas/status-pix.js";
 import webhook from "./rotas/webhook.js";
 import contato from "./rotas/contato.js";
 import saude from "./rotas/saude.js";
+import { FORA_DO_AR, LIBERADOS, avisoForaDoAr } from "./fora-do-ar.js";
 
 // método aceito por rota (null = qualquer)
 const ROTAS = {
@@ -25,6 +26,12 @@ export default {
   async fetch(request, env, ctx) {
     definirAmbiente(env);
     const caminho = new URL(request.url).pathname.replace(/\/$/, "");
+
+    // Site fora do ar (ver fora-do-ar.js): só o webhook e os arquivos do aviso continuam respondendo
+    if (FORA_DO_AR && caminho !== "/api/webhook") {
+      if (LIBERADOS.includes(caminho)) return env.ASSETS.fetch(request);
+      return avisoForaDoAr();
+    }
     const rota = ROTAS[caminho];
 
     if (!rota) {

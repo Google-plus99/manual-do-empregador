@@ -12,8 +12,9 @@
     "directory": ".",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    // Só os endereços /api/... passam pelo código do servidor
-    "run_worker_first": ["/api/*"]
+    // SITE FORA DO AR (31/12/2026): tudo passa pelo servidor, que responde com o aviso (servidor/fora-do-ar.js).
+    // Para voltar ao ar: ["/api/*"] (só os endereços /api/... passam pelo código do servidor)
+    "run_worker_first": true
   },
 
   // Mantém as variáveis cadastradas no painel a cada nova publicação
